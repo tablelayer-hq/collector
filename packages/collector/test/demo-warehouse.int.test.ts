@@ -84,8 +84,10 @@ describe('demo warehouse (collector gate)', () => {
     const code = await main(['node', 'collector', 'snapshot', '--dry-run', '-c', cfgPath, '--state-dir', join(dir, 'state'), '--out', join(dir, 'out')]);
     expect(code).toBe(0);
     const log = (await readFile(join(dir, 'state', 'egress.log'), 'utf8')).trim().split('\n').map((l) => JSON.parse(l));
-    expect(log.length).toBeGreaterThan(1);
-    expect(log.every((e) => e.dryRun === true)).toBe(true);
+    // The source connection is real and logged by origin; nothing leaves for the server.
+    expect(log[0]).toMatchObject({ kind: 'source', source: 'warehouse', sourceKind: 'postgres', host: new URL(url).hostname, port: Number(new URL(url).port) });
+    expect(log.length).toBeGreaterThan(2);
+    expect(log.slice(1).every((e) => e.dryRun === true)).toBe(true);
     const part = await readFile(join(dir, 'out', 'warehouse', 'part-0.readable.json'), 'utf8');
     expect(part).not.toMatch(/example\.test/);
   }, 60_000);

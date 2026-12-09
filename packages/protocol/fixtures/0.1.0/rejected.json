@@ -1,0 +1,133 @@
+[
+  {
+    "name": "manifest with an edited part hash",
+    "kind": "manifest",
+    "reason": "content_hash_mismatch",
+    "value": {
+      "schema": "ctx.snapshot-manifest/1",
+      "source": "warehouse",
+      "sourceKind": "postgres",
+      "takenAt": "2026-12-05T03:00:00.000Z",
+      "collector": {
+        "id": "col_fixture",
+        "version": "0.1.0"
+      },
+      "policy": {
+        "level": "L2",
+        "profile": "catalog",
+        "policyVersion": 1,
+        "localPolicyHash": "sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec"
+      },
+      "complete": true,
+      "parts": [
+        {
+          "n": 0,
+          "namespaces": [
+            [
+              "shop",
+              "core"
+            ]
+          ],
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 1115,
+          "encoding": "zstd"
+        }
+      ],
+      "contentHash": "sha256:0d6a0afbd4d4acb2ce87896c08dac9dcb2cfed939e954066a527e335a10f7d0f",
+      "signature": "ed25519:/C49NbeQxdFYXY8wTraDVFOftYbHM6FtVKp2miOhV8t/a2QnuPJXkyzSBAjQmVb0m6Q86tHWL9h427zh6fzXAA=="
+    }
+  },
+  {
+    "name": "manifest signed by another key",
+    "kind": "manifest",
+    "reason": "signature_invalid",
+    "value": {
+      "schema": "ctx.snapshot-manifest/1",
+      "source": "warehouse",
+      "sourceKind": "postgres",
+      "takenAt": "2026-12-05T03:00:00.000Z",
+      "collector": {
+        "id": "col_fixture",
+        "version": "0.1.0"
+      },
+      "policy": {
+        "level": "L2",
+        "profile": "catalog",
+        "policyVersion": 1,
+        "localPolicyHash": "sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec"
+      },
+      "complete": true,
+      "parts": [
+        {
+          "n": 0,
+          "namespaces": [
+            [
+              "shop",
+              "core"
+            ]
+          ],
+          "sha256": "266126b5a545e19c06550f2e13a51bf8531ef2c6f36bf99ade3a85fe17083e48",
+          "bytes": 1115,
+          "encoding": "zstd"
+        }
+      ],
+      "contentHash": "sha256:0d6a0afbd4d4acb2ce87896c08dac9dcb2cfed939e954066a527e335a10f7d0f",
+      "signature": "ed25519:gaLuwn9o11uUesEZModlSqULxOwzeYcHGRP5S77BQKIUilQR+nXuw+8FNrMIGs1OryWS0/DaubVou7JogQnJAw=="
+    }
+  },
+  {
+    "name": "manifest signature presented as a request signature",
+    "kind": "request",
+    "reason": "signature_invalid",
+    "value": {
+      "method": "POST",
+      "path": "/v1/ingest/snapshots",
+      "timestamp": "2026-12-05T03:00:01.000Z",
+      "body": "{\"schema\":\"ctx.snapshot-manifest/1\",\"source\":\"warehouse\",\"sourceKind\":\"postgres\",\"takenAt\":\"2026-12-05T03:00:00.000Z\",\"collector\":{\"id\":\"col_fixture\",\"version\":\"0.1.0\"},\"policy\":{\"level\":\"L2\",\"profile\":\"catalog\",\"policyVersion\":1,\"localPolicyHash\":\"sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec\"},\"complete\":true,\"parts\":[{\"n\":0,\"namespaces\":[[\"shop\",\"core\"]],\"sha256\":\"266126b5a545e19c06550f2e13a51bf8531ef2c6f36bf99ade3a85fe17083e48\",\"bytes\":1115,\"encoding\":\"zstd\"}],\"contentHash\":\"sha256:0d6a0afbd4d4acb2ce87896c08dac9dcb2cfed939e954066a527e335a10f7d0f\",\"signature\":\"ed25519:/C49NbeQxdFYXY8wTraDVFOftYbHM6FtVKp2miOhV8t/a2QnuPJXkyzSBAjQmVb0m6Q86tHWL9h427zh6fzXAA==\"}",
+      "signature": "ed25519:/C49NbeQxdFYXY8wTraDVFOftYbHM6FtVKp2miOhV8t/a2QnuPJXkyzSBAjQmVb0m6Q86tHWL9h427zh6fzXAA=="
+    }
+  },
+  {
+    "name": "request replayed on another path",
+    "kind": "request",
+    "reason": "signature_invalid",
+    "value": {
+      "method": "POST",
+      "path": "/v1/collector/heartbeat",
+      "timestamp": "2026-12-05T03:00:01.000Z",
+      "body": "{\"schema\":\"ctx.snapshot-manifest/1\",\"source\":\"warehouse\",\"sourceKind\":\"postgres\",\"takenAt\":\"2026-12-05T03:00:00.000Z\",\"collector\":{\"id\":\"col_fixture\",\"version\":\"0.1.0\"},\"policy\":{\"level\":\"L2\",\"profile\":\"catalog\",\"policyVersion\":1,\"localPolicyHash\":\"sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec\"},\"complete\":true,\"parts\":[{\"n\":0,\"namespaces\":[[\"shop\",\"core\"]],\"sha256\":\"266126b5a545e19c06550f2e13a51bf8531ef2c6f36bf99ade3a85fe17083e48\",\"bytes\":1115,\"encoding\":\"zstd\"}],\"contentHash\":\"sha256:0d6a0afbd4d4acb2ce87896c08dac9dcb2cfed939e954066a527e335a10f7d0f\",\"signature\":\"ed25519:/C49NbeQxdFYXY8wTraDVFOftYbHM6FtVKp2miOhV8t/a2QnuPJXkyzSBAjQmVb0m6Q86tHWL9h427zh6fzXAA==\"}",
+      "signature": "ed25519:NcT/ZxcYIWL0IncBoCJfkA1zyiz2aTSFapln5K44U186IpN36AC8QDbvpI8cNMEaouCKV8dB4+m+qxKdnk31Dg=="
+    }
+  },
+  {
+    "name": "request with an edited body",
+    "kind": "request",
+    "reason": "signature_invalid",
+    "value": {
+      "method": "POST",
+      "path": "/v1/ingest/snapshots",
+      "timestamp": "2026-12-05T03:00:01.000Z",
+      "body": "{\"schema\":\"ctx.snapshot-manifest/1\",\"source\":\"warehouse\",\"sourceKind\":\"postgres\",\"takenAt\":\"2026-12-05T03:00:00.000Z\",\"collector\":{\"id\":\"col_fixture\",\"version\":\"0.1.0\"},\"policy\":{\"level\":\"L2\",\"profile\":\"catalog\",\"policyVersion\":1,\"localPolicyHash\":\"sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec\"},\"complete\":false,\"parts\":[{\"n\":0,\"namespaces\":[[\"shop\",\"core\"]],\"sha256\":\"266126b5a545e19c06550f2e13a51bf8531ef2c6f36bf99ade3a85fe17083e48\",\"bytes\":1115,\"encoding\":\"zstd\"}],\"contentHash\":\"sha256:0d6a0afbd4d4acb2ce87896c08dac9dcb2cfed939e954066a527e335a10f7d0f\",\"signature\":\"ed25519:/C49NbeQxdFYXY8wTraDVFOftYbHM6FtVKp2miOhV8t/a2QnuPJXkyzSBAjQmVb0m6Q86tHWL9h427zh6fzXAA==\"}",
+      "signature": "ed25519:NcT/ZxcYIWL0IncBoCJfkA1zyiz2aTSFapln5K44U186IpN36AC8QDbvpI8cNMEaouCKV8dB4+m+qxKdnk31Dg=="
+    }
+  },
+  {
+    "name": "task result with an edited result",
+    "kind": "task",
+    "reason": "signature_invalid",
+    "value": {
+      "taskId": "tsk_fixture",
+      "status": "ok",
+      "result": {
+        "containment": 0.1,
+        "sampleSize": 1000,
+        "matched": 980,
+        "targetUniqueness": 1,
+        "quality": "sampled",
+        "measuredAt": "2026-12-05T03:01:00.000Z"
+      },
+      "contentHash": "sha256:c10440d5e557550592586359bb0624cca21c2e8068e5f13fad7165837ff3caac",
+      "signature": "ed25519:3NFrGHFRag7mD+JnPGoMW1cULgexKBjDk8yatdxu1sw3gIw2Vbmi4WSeCLJJaPVu3Mos470JvU1LGOQjGwOfDw=="
+    }
+  }
+]

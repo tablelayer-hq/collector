@@ -76,8 +76,9 @@ describe('MySQL connector (real engine)', () => {
   it('reports features', async () => {
     const report = await connector.test();
     expect(report).toMatchObject({ connected: true, features: { catalog: true, scan: true, usage: true, explain: true }, missingGrants: [] });
+    // A wrong password is a refused login (auth), not a missing privilege.
     const bad = new MySqlConnector({ connectionString: base.replace('%s', 'root:wrong') });
-    expect(await bad.test()).toMatchObject({ connected: false, errorClass: 'permission' });
+    expect(await bad.test()).toMatchObject({ connected: false, errorClass: 'auth' });
     await bad.close();
   });
 

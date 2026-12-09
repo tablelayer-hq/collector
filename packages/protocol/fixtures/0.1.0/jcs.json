@@ -1,0 +1,46 @@
+[
+  {
+    "value": {
+      "b": 1,
+      "a": [
+        true,
+        null,
+        "x"
+      ],
+      "c": {
+        "z": 1.5,
+        "y": 0
+      }
+    },
+    "canonical": "{\"a\":[true,null,\"x\"],\"b\":1,\"c\":{\"y\":0,\"z\":1.5}}",
+    "hash": "sha256:a1b10f0af7936d0d50e6e02136870697f0fddd28196870d9463b9c4424607757"
+  },
+  {
+    "value": {
+      "1": "one",
+      "€": "euro",
+      "\r": "cr",
+      "a": "a"
+    },
+    "canonical": "{\"\\r\":\"cr\",\"1\":\"one\",\"a\":\"a\",\"€\":\"euro\"}",
+    "hash": "sha256:954b6977a3dc051515b669fe80204e1a4822cf9203f6870cc82a6cb81b7e6e29"
+  },
+  {
+    "value": [
+      1e+21,
+      1e-7,
+      0.1,
+      123456789012345680000,
+      -1.5e-10
+    ],
+    "canonical": "[1e+21,1e-7,0.1,123456789012345680000,-1.5e-10]",
+    "hash": "sha256:7a45a533246afa68c955550a946e6655214ff68e3b7899e33862816da0cdfe3c"
+  },
+  {
+    "value": {
+      "s": "quote \" backslash \\ tab \t newline \n control \u0001 emoji 😀"
+    },
+    "canonical": "{\"s\":\"quote \\\" backslash \\\\ tab \\t newline \\n control \\u0001 emoji 😀\"}",
+    "hash": "sha256:c480dcbf06622ae0deb5164aee65a768b1eefa3e8d040d84089f880cd8cf6929"
+  }
+]

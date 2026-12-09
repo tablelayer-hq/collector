@@ -1,0 +1,351 @@
+{
+  "encoding": "identity",
+  "base64": "eyJhcnRpZmFjdHMiOlt7ImRlc2NyaXB0aW9uIjoiT3JkZXJzIG1vZGVsLiIsImpvaW5zIjpbXSwibmFtZSI6Im9yZGVycyIsInBhdGgiOiJtb2RlbHMvb3JkZXJzLnNxbCIsInJlZnMiOlt7Im5hbWUiOiJzdGdfb3JkZXJzIiwibmFtZXNwYWNlIjpbInNob3AiLCJzdGFnaW5nIl19XSwic3FsIjoic2VsZWN0ICogZnJvbSB7eyByZWYoXCJzdGdfb3JkZXJzXCIpIH19IiwidG9vbCI6ImRidCJ9XSwiZGF0YXNldHMiOlt7ImNvbW1lbnQiOiJPbmUgcm93IHBlciBvcmRlci4iLCJmaWVsZHMiOlt7ImNsYXNzIjoibm9uZSIsImNvbW1lbnQiOm51bGwsImRpc2Nsb3NlZCI6IkwxIiwibG9naWNhbFR5cGUiOiJpbnRlZ2VyIiwibmFtZSI6Im9yZGVyX2lkIiwibmF0aXZlVHlwZSI6ImJpZ2ludCIsIm51bGxhYmxlIjpmYWxzZSwib3JkaW5hbCI6MSwicmFuZ2UiOm51bGwsInNhbXBsZXMiOm51bGwsInN0YXRzIjp7ImF2Z0xlbmd0aCI6bnVsbCwiZGlzdGluY3RDb3VudCI6MTIwMCwibnVsbEZyYWN0aW9uIjowLCJxdWFsaXR5IjoiZXhhY3QifSwidG9wVmFsdWVzIjpudWxsfSx7ImNsYXNzIjoibm9uZSIsImNvbW1lbnQiOm51bGwsImRpc2Nsb3NlZCI6IkwyIiwibG9naWNhbFR5cGUiOiJpbnRlZ2VyIiwibmFtZSI6ImN1c3RvbWVyX2lkIiwibmF0aXZlVHlwZSI6ImJpZ2ludCIsIm51bGxhYmxlIjpmYWxzZSwib3JkaW5hbCI6MiwicmFuZ2UiOnsibWF4IjozMDAsIm1pbiI6MX0sInNhbXBsZXMiOm51bGwsInN0YXRzIjp7ImF2Z0xlbmd0aCI6bnVsbCwiZGlzdGluY3RDb3VudCI6MzAwLCJudWxsRnJhY3Rpb24iOjAsInF1YWxpdHkiOiJleGFjdCJ9LCJ0b3BWYWx1ZXMiOm51bGx9LHsiY2xhc3MiOiJub25lIiwiY29tbWVudCI6IkNoZWNrb3V0IHN0YXRlLiIsImRpc2Nsb3NlZCI6IkwyIiwibG9naWNhbFR5cGUiOiJzdHJpbmciLCJuYW1lIjoic3RhdHVzIiwibmF0aXZlVHlwZSI6InRleHQiLCJudWxsYWJsZSI6ZmFsc2UsIm9yZGluYWwiOjMsInJhbmdlIjpudWxsLCJzYW1wbGVzIjpudWxsLCJzdGF0cyI6eyJhdmdMZW5ndGgiOjgsImRpc3RpbmN0Q291bnQiOjMsIm51bGxGcmFjdGlvbiI6MCwicXVhbGl0eSI6ImV4YWN0In0sInRvcFZhbHVlcyI6W3sibiI6MTAwMCwidiI6ImNvbXBsZXRlZCJ9LHsibiI6MTUwLCJ2IjoicmVmdW5kZWQifSx7Im4iOjUwLCJ2IjoicGVuZGluZyJ9XX0seyJjbGFzcyI6Im5vbmUiLCJjb21tZW50IjpudWxsLCJkaXNjbG9zZWQiOiJMMiIsImxvZ2ljYWxUeXBlIjoibnVtYmVyIiwibmFtZSI6Im5ldF9hbW91bnQiLCJuYXRpdmVUeXBlIjoibnVtZXJpYygxMiwyKSIsIm51bGxhYmxlIjpmYWxzZSwib3JkaW5hbCI6NCwicmFuZ2UiOnsibWF4Ijo5ODAuMjUsIm1pbiI6MC41fSwic2FtcGxlcyI6bnVsbCwic3RhdHMiOnsiYXZnTGVuZ3RoIjpudWxsLCJkaXN0aW5jdENvdW50Ijo5MDAsIm51bGxGcmFjdGlvbiI6MCwicXVhbGl0eSI6InNhbXBsZWQifSwidG9wVmFsdWVzIjpudWxsfSx7ImNsYXNzIjoibm9uZSIsImNvbW1lbnQiOm51bGwsImRpc2Nsb3NlZCI6IkwxIiwibG9naWNhbFR5cGUiOiJ0aW1lc3RhbXAiLCJuYW1lIjoib3JkZXJlZF9hdCIsIm5hdGl2ZVR5cGUiOiJ0aW1lc3RhbXB0eiIsIm51bGxhYmxlIjpmYWxzZSwib3JkaW5hbCI6NSwicmFuZ2UiOnsibWF4IjoiMjAyNi0xMS0zMFQyMzo1OTowMFoiLCJtaW4iOiIyMDI1LTAxLTAxVDAwOjAwOjAwWiJ9LCJzYW1wbGVzIjpudWxsLCJzdGF0cyI6eyJhdmdMZW5ndGgiOm51bGwsImRpc3RpbmN0Q291bnQiOjEyMDAsIm51bGxGcmFjdGlvbiI6MCwicXVhbGl0eSI6ImV4YWN0In0sInRvcFZhbHVlcyI6bnVsbH1dLCJmcmVzaG5lc3NBdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImtleXMiOnsiZm9yZWlnbiI6W3siZmllbGRzIjpbImN1c3RvbWVyX2lkIl0sInJlZiI6ImN1c3RvbWVycyIsInJlZkZpZWxkcyI6WyJjdXN0b21lcl9pZCJdLCJyZWZOYW1lc3BhY2UiOlsic2hvcCIsImNvcmUiXX1dLCJwcmltYXJ5IjpbIm9yZGVyX2lkIl0sInVuaXF1ZSI6W119LCJraW5kIjoidGFibGUiLCJuYW1lIjoib3JkZXJzIiwibmFtZXNwYWNlIjpbInNob3AiLCJjb3JlIl0sInJvd0NvdW50IjoxMjAwLCJyb3dDb3VudFF1YWxpdHkiOiJleGFjdCJ9LHsiY29tbWVudCI6bnVsbCwiZmllbGRzIjpbeyJjbGFzcyI6Im5vbmUiLCJjb21tZW50IjpudWxsLCJkaXNjbG9zZWQiOiJMMSIsImxvZ2ljYWxUeXBlIjoiaW50ZWdlciIsIm5hbWUiOiJjdXN0b21lcl9pZCIsIm5hdGl2ZVR5cGUiOiJiaWdpbnQiLCJudWxsYWJsZSI6ZmFsc2UsIm9yZGluYWwiOjEsInJhbmdlIjpudWxsLCJzYW1wbGVzIjpudWxsLCJzdGF0cyI6eyJhdmdMZW5ndGgiOm51bGwsImRpc3RpbmN0Q291bnQiOjMwMCwibnVsbEZyYWN0aW9uIjowLCJxdWFsaXR5IjoiZXhhY3QifSwidG9wVmFsdWVzIjpudWxsfSx7ImNsYXNzIjoicGlpLmRpcmVjdCIsImNvbW1lbnQiOm51bGwsImRpc2Nsb3NlZCI6IkwxIiwibG9naWNhbFR5cGUiOiJzdHJpbmciLCJuYW1lIjoiZW1haWwiLCJuYXRpdmVUeXBlIjoidGV4dCIsIm51bGxhYmxlIjpmYWxzZSwib3JkaW5hbCI6MiwicmFuZ2UiOm51bGwsInNhbXBsZXMiOm51bGwsInN0YXRzIjp7ImF2Z0xlbmd0aCI6MTgsImRpc3RpbmN0Q291bnQiOjMwMCwibnVsbEZyYWN0aW9uIjowLCJxdWFsaXR5IjoiZXhhY3QifSwidG9wVmFsdWVzIjpudWxsfSx7ImNsYXNzIjoibm9uZSIsImNvbW1lbnQiOm51bGwsImRpc2Nsb3NlZCI6IkwwIiwibG9naWNhbFR5cGUiOiJzdHJpbmciLCJuYW1lIjoic2VnbWVudCIsIm5hdGl2ZVR5cGUiOiJ0ZXh0IiwibnVsbGFibGUiOnRydWUsIm9yZGluYWwiOjMsInJhbmdlIjpudWxsLCJzYW1wbGVzIjpudWxsLCJzdGF0cyI6bnVsbCwidG9wVmFsdWVzIjpudWxsfV0sImZyZXNobmVzc0F0IjpudWxsLCJrZXlzIjp7ImZvcmVpZ24iOltdLCJwcmltYXJ5IjpbImN1c3RvbWVyX2lkIl0sInVuaXF1ZSI6W1siZW1haWwiXV19LCJraW5kIjoidGFibGUiLCJuYW1lIjoiY3VzdG9tZXJzIiwibmFtZXNwYWNlIjpbInNob3AiLCJjb3JlIl0sInJvd0NvdW50IjozMDAsInJvd0NvdW50UXVhbGl0eSI6ImVzdGltYXRlZCJ9XSwiZ3JhbnRzIjpbeyJkYXRhc2V0Ijp7Im5hbWUiOiJvcmRlcnMiLCJuYW1lc3BhY2UiOlsic2hvcCIsImNvcmUiXX0sInByaXZpbGVnZSI6InNlbGVjdCIsInJvbGUiOiJhbmFseXN0In1dLCJsaW5lYWdlIjpbeyJmaWVsZHMiOlt7ImZyb20iOiJhbW91bnQiLCJ0byI6Im5ldF9hbW91bnQiLCJ0cmFuc2Zvcm0iOiJhbW91bnQgLSB0YXgifV0sImZyb20iOnsibmFtZSI6InN0Z19vcmRlcnMiLCJuYW1lc3BhY2UiOlsic2hvcCIsInN0YWdpbmciXX0sInRvIjp7Im5hbWUiOiJvcmRlcnMiLCJuYW1lc3BhY2UiOlsic2hvcCIsImNvcmUiXX0sInZpYSI6ImRidCJ9XSwibmFtZXNwYWNlcyI6W3siY29tbWVudCI6Ik9yZGVycyBhbmQgY3VzdG9tZXJzLiIsInBhdGgiOlsic2hvcCIsImNvcmUiXX1dLCJwYXJ0IjowLCJzY2hlbWEiOiJjdHguc25hcHNob3QvMSIsInNvdXJjZSI6IndhcmVob3VzZSIsInVzYWdlIjpbeyJhZ2dyZWdhdGVzIjpbeyJjb3VudCI6MjAsImZpZWxkIjoibmV0X2Ftb3VudCIsImZpbHRlckZpZWxkcyI6WyJzdGF0dXMiXSwiZm4iOiJzdW0ifV0sImRhdGFzZXQiOnsibmFtZSI6Im9yZGVycyIsIm5hbWVzcGFjZSI6WyJzaG9wIiwiY29yZSJdfSwiZmllbGRzVXNlZCI6eyJuZXRfYW1vdW50IjozMCwic3RhdHVzIjoyNX0sImpvaW5zIjpbeyJjb3VudCI6MTIsIm9uIjpbWyJjdXN0b21lcl9pZCIsImN1c3RvbWVyX2lkIl1dLCJ3aXRoIjp7Im5hbWUiOiJjdXN0b21lcnMiLCJuYW1lc3BhY2UiOlsic2hvcCIsImNvcmUiXX19XSwicXVlcmllczMwZCI6NDJ9XX0=",
+  "decoded": {
+    "schema": "ctx.snapshot/1",
+    "source": "warehouse",
+    "part": 0,
+    "namespaces": [
+      {
+        "path": [
+          "shop",
+          "core"
+        ],
+        "comment": "Orders and customers."
+      }
+    ],
+    "datasets": [
+      {
+        "namespace": [
+          "shop",
+          "core"
+        ],
+        "name": "orders",
+        "kind": "table",
+        "rowCount": 1200,
+        "rowCountQuality": "exact",
+        "comment": "One row per order.",
+        "freshnessAt": "2026-12-01T00:00:00.000Z",
+        "keys": {
+          "primary": [
+            "order_id"
+          ],
+          "unique": [],
+          "foreign": [
+            {
+              "fields": [
+                "customer_id"
+              ],
+              "refNamespace": [
+                "shop",
+                "core"
+              ],
+              "ref": "customers",
+              "refFields": [
+                "customer_id"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "order_id",
+            "ordinal": 1,
+            "nativeType": "bigint",
+            "logicalType": "integer",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 1200,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L1"
+          },
+          {
+            "name": "customer_id",
+            "ordinal": 2,
+            "nativeType": "bigint",
+            "logicalType": "integer",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 300,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": {
+              "min": 1,
+              "max": 300
+            },
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L2"
+          },
+          {
+            "name": "status",
+            "ordinal": 3,
+            "nativeType": "text",
+            "logicalType": "string",
+            "nullable": false,
+            "comment": "Checkout state.",
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 3,
+              "avgLength": 8,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": [
+              {
+                "v": "completed",
+                "n": 1000
+              },
+              {
+                "v": "refunded",
+                "n": 150
+              },
+              {
+                "v": "pending",
+                "n": 50
+              }
+            ],
+            "samples": null,
+            "class": "none",
+            "disclosed": "L2"
+          },
+          {
+            "name": "net_amount",
+            "ordinal": 4,
+            "nativeType": "numeric(12,2)",
+            "logicalType": "number",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 900,
+              "avgLength": null,
+              "quality": "sampled"
+            },
+            "range": {
+              "min": 0.5,
+              "max": 980.25
+            },
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L2"
+          },
+          {
+            "name": "ordered_at",
+            "ordinal": 5,
+            "nativeType": "timestamptz",
+            "logicalType": "timestamp",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 1200,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": {
+              "min": "2025-01-01T00:00:00Z",
+              "max": "2026-11-30T23:59:00Z"
+            },
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L1"
+          }
+        ]
+      },
+      {
+        "namespace": [
+          "shop",
+          "core"
+        ],
+        "name": "customers",
+        "kind": "table",
+        "rowCount": 300,
+        "rowCountQuality": "estimated",
+        "comment": null,
+        "freshnessAt": null,
+        "keys": {
+          "primary": [
+            "customer_id"
+          ],
+          "unique": [
+            [
+              "email"
+            ]
+          ],
+          "foreign": []
+        },
+        "fields": [
+          {
+            "name": "customer_id",
+            "ordinal": 1,
+            "nativeType": "bigint",
+            "logicalType": "integer",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 300,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L1"
+          },
+          {
+            "name": "email",
+            "ordinal": 2,
+            "nativeType": "text",
+            "logicalType": "string",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 300,
+              "avgLength": 18,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "pii.direct",
+            "disclosed": "L1"
+          },
+          {
+            "name": "segment",
+            "ordinal": 3,
+            "nativeType": "text",
+            "logicalType": "string",
+            "nullable": true,
+            "comment": null,
+            "stats": null,
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L0"
+          }
+        ]
+      }
+    ],
+    "lineage": [
+      {
+        "from": {
+          "namespace": [
+            "shop",
+            "staging"
+          ],
+          "name": "stg_orders"
+        },
+        "to": {
+          "namespace": [
+            "shop",
+            "core"
+          ],
+          "name": "orders"
+        },
+        "via": "dbt",
+        "fields": [
+          {
+            "from": "amount",
+            "to": "net_amount",
+            "transform": "amount - tax"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "dataset": {
+          "namespace": [
+            "shop",
+            "core"
+          ],
+          "name": "orders"
+        },
+        "queries30d": 42,
+        "fieldsUsed": {
+          "net_amount": 30,
+          "status": 25
+        },
+        "joins": [
+          {
+            "with": {
+              "namespace": [
+                "shop",
+                "core"
+              ],
+              "name": "customers"
+            },
+            "on": [
+              [
+                "customer_id",
+                "customer_id"
+              ]
+            ],
+            "count": 12
+          }
+        ],
+        "aggregates": [
+          {
+            "fn": "sum",
+            "field": "net_amount",
+            "filterFields": [
+              "status"
+            ],
+            "count": 20
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "tool": "dbt",
+        "path": "models/orders.sql",
+        "name": "orders",
+        "sql": "select * from {{ ref(\"stg_orders\") }}",
+        "refs": [
+          {
+            "namespace": [
+              "shop",
+              "staging"
+            ],
+            "name": "stg_orders"
+          }
+        ],
+        "description": "Orders model.",
+        "joins": []
+      }
+    ],
+    "grants": [
+      {
+        "role": "analyst",
+        "dataset": {
+          "namespace": [
+            "shop",
+            "core"
+          ],
+          "name": "orders"
+        },
+        "privilege": "select"
+      }
+    ]
+  }
+}

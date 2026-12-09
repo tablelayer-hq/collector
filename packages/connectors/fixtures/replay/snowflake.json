@@ -1,0 +1,1479 @@
+{
+  "kind": "snowflake",
+  "source": {
+    "account": "acme-replay",
+    "user": "collector",
+    "warehouse": "META_WH",
+    "auth": {
+      "type": "pat",
+      "token": "replay-pat"
+    },
+    "include": [
+      [
+        "ANALYTICS",
+        "SHOP"
+      ]
+    ]
+  },
+  "exchanges": [
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT CURRENT_USER() AS u",
+      "status": 202,
+      "body": {
+        "code": "333334",
+        "message": "Asynchronous execution in progress.",
+        "statementHandle": "01b-1",
+        "statementStatusUrl": "/api/v2/statements/01b-1"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-1",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-1",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "U",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "COLLECTOR"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SHOW DATABASES",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-2",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 3,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "created_on",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "comment",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            },
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "x",
+            "ANALYTICS",
+            "STANDARD",
+            null
+          ],
+          [
+            "x",
+            "SNOWFLAKE",
+            "APPLICATION",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-2?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "x",
+            "RAW",
+            "STANDARD",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT 1 FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY LIMIT 1",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-3",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 2,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "Q",
+              "type": "text"
+            },
+            {
+              "name": "DB",
+              "type": "text"
+            },
+            {
+              "name": "SCH",
+              "type": "text"
+            },
+            {
+              "name": "N",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            }
+          ]
+        },
+        "data": [
+          [
+            "select sum(o.amount) from orders o join shop.customers c on o.customer_id = c.customer_id where o.status = 'secret-literal'",
+            "ANALYTICS",
+            "SHOP",
+            "12"
+          ],
+          [
+            "SELECT count(*) FROM analytics.shop.customers",
+            "OTHER",
+            "PUBLIC",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT 1 FROM SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY LIMIT 1",
+      "status": 422,
+      "body": {
+        "code": "002003",
+        "sqlState": "42S02",
+        "message": "SQL compilation error: Object 'SELECT 1 FROM SNOWFLAKE.ACCOUNT_USAGE.AC' does not exist or not authorized.",
+        "statementHandle": "01b-4"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-5?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "x",
+            "RAW",
+            "STANDARD",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT SCHEMA_NAME, COMMENT FROM \"ANALYTICS\".INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME <> 'INFORMATION_SCHEMA' ORDER BY 1",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-6",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 2,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "SCHEMA_NAME",
+              "type": "text"
+            },
+            {
+              "name": "COMMENT",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            }
+          ]
+        },
+        "data": [
+          [
+            "PUBLIC",
+            null
+          ],
+          [
+            "SHOP",
+            "Shop data"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE, ROW_COUNT, COMMENT, TO_VARCHAR(LAST_ALTERED, 'YYYY-MM-DD\"T\"HH24:MI:SS.FF3TZH:TZM') AS LAST_ALTERED\n       FROM \"ANALYTICS\".INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA IN ('SHOP') ORDER BY TABLE_SCHEMA, TABLE_NAME",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-7",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 3,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "TABLE_SCHEMA",
+              "type": "text"
+            },
+            {
+              "name": "TABLE_NAME",
+              "type": "text"
+            },
+            {
+              "name": "TABLE_TYPE",
+              "type": "text"
+            },
+            {
+              "name": "ROW_COUNT",
+              "type": "text"
+            },
+            {
+              "name": "COMMENT",
+              "type": "text"
+            },
+            {
+              "name": "LAST_ALTERED",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            },
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "SHOP",
+            "CUSTOMERS",
+            "BASE TABLE",
+            "40",
+            "One row per customer",
+            "2026-12-01T10:00:00.000+00:00"
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "BASE TABLE",
+            "250000",
+            null,
+            "2026-12-02T10:00:00.000+00:00"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-7?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "SHOP",
+            "ORDERS_V",
+            "VIEW",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE, IS_NULLABLE, COMMENT\n       FROM \"ANALYTICS\".INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA IN ('SHOP') ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-8",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 8,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "TABLE_SCHEMA",
+              "type": "text"
+            },
+            {
+              "name": "TABLE_NAME",
+              "type": "text"
+            },
+            {
+              "name": "COLUMN_NAME",
+              "type": "text"
+            },
+            {
+              "name": "ORDINAL_POSITION",
+              "type": "text"
+            },
+            {
+              "name": "DATA_TYPE",
+              "type": "text"
+            },
+            {
+              "name": "CHARACTER_MAXIMUM_LENGTH",
+              "type": "text"
+            },
+            {
+              "name": "NUMERIC_PRECISION",
+              "type": "text"
+            },
+            {
+              "name": "NUMERIC_SCALE",
+              "type": "text"
+            },
+            {
+              "name": "IS_NULLABLE",
+              "type": "text"
+            },
+            {
+              "name": "COMMENT",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            },
+            {
+              "rowCount": 6
+            }
+          ]
+        },
+        "data": [
+          [
+            "SHOP",
+            "CUSTOMERS",
+            "CUSTOMER_ID",
+            "1",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "NO",
+            null
+          ],
+          [
+            "SHOP",
+            "CUSTOMERS",
+            "SEGMENT",
+            "2",
+            "TEXT",
+            "16",
+            null,
+            null,
+            "YES",
+            "Sales segment"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-8?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "SHOP",
+            "ORDERS",
+            "ORDER_ID",
+            "1",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "NO",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "CUSTOMER_ID",
+            "2",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "AMOUNT",
+            "3",
+            "NUMBER",
+            null,
+            "12",
+            "2",
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "STATUS",
+            "4",
+            "TEXT",
+            "20",
+            null,
+            null,
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "PAYLOAD",
+            "5",
+            "VARIANT",
+            null,
+            null,
+            null,
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS_V",
+            "ORDER_ID",
+            "1",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "YES",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SHOW PRIMARY KEYS IN SCHEMA \"ANALYTICS\".\"SHOP\"",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-9",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 2,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "created_on",
+              "type": "text"
+            },
+            {
+              "name": "database_name",
+              "type": "text"
+            },
+            {
+              "name": "schema_name",
+              "type": "text"
+            },
+            {
+              "name": "table_name",
+              "type": "text"
+            },
+            {
+              "name": "column_name",
+              "type": "text"
+            },
+            {
+              "name": "key_sequence",
+              "type": "text"
+            },
+            {
+              "name": "constraint_name",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            }
+          ]
+        },
+        "data": [
+          [
+            "x",
+            "ANALYTICS",
+            "SHOP",
+            "CUSTOMERS",
+            "CUSTOMER_ID",
+            "1",
+            "PK_C"
+          ],
+          [
+            "x",
+            "ANALYTICS",
+            "SHOP",
+            "ORDERS",
+            "ORDER_ID",
+            "1",
+            "PK_O"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SHOW UNIQUE KEYS IN SCHEMA \"ANALYTICS\".\"SHOP\"",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-10",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "created_on",
+              "type": "text"
+            },
+            {
+              "name": "database_name",
+              "type": "text"
+            },
+            {
+              "name": "schema_name",
+              "type": "text"
+            },
+            {
+              "name": "table_name",
+              "type": "text"
+            },
+            {
+              "name": "column_name",
+              "type": "text"
+            },
+            {
+              "name": "key_sequence",
+              "type": "text"
+            },
+            {
+              "name": "constraint_name",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "x",
+            "ANALYTICS",
+            "SHOP",
+            "CUSTOMERS",
+            "SEGMENT",
+            "1",
+            "UQ_SEG"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SHOW IMPORTED KEYS IN SCHEMA \"ANALYTICS\".\"SHOP\"",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-11",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "created_on",
+              "type": "text"
+            },
+            {
+              "name": "pk_database_name",
+              "type": "text"
+            },
+            {
+              "name": "pk_schema_name",
+              "type": "text"
+            },
+            {
+              "name": "pk_table_name",
+              "type": "text"
+            },
+            {
+              "name": "pk_column_name",
+              "type": "text"
+            },
+            {
+              "name": "fk_database_name",
+              "type": "text"
+            },
+            {
+              "name": "fk_schema_name",
+              "type": "text"
+            },
+            {
+              "name": "fk_table_name",
+              "type": "text"
+            },
+            {
+              "name": "fk_column_name",
+              "type": "text"
+            },
+            {
+              "name": "key_sequence",
+              "type": "text"
+            },
+            {
+              "name": "fk_name",
+              "type": "text"
+            },
+            {
+              "name": "pk_name",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "x",
+            "ANALYTICS",
+            "SHOP",
+            "CUSTOMERS",
+            "CUSTOMER_ID",
+            "ANALYTICS",
+            "SHOP",
+            "ORDERS",
+            "CUSTOMER_ID",
+            "1",
+            "FK_O_C",
+            "PK_C"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT COUNT(*) AS total, COUNT_IF(\"CUSTOMER_ID\" IS NULL) AS n0, APPROX_COUNT_DISTINCT(\"CUSTOMER_ID\") AS d0, AVG(LENGTH(TO_VARCHAR(\"CUSTOMER_ID\"))) AS l0, TO_VARCHAR(MIN(\"CUSTOMER_ID\")) AS lo0, TO_VARCHAR(MAX(\"CUSTOMER_ID\")) AS hi0, COUNT_IF(\"SEGMENT\" IS NULL) AS n1, APPROX_COUNT_DISTINCT(\"SEGMENT\") AS d1, AVG(LENGTH(TO_VARCHAR(\"SEGMENT\"))) AS l1, TO_VARCHAR(MIN(\"SEGMENT\")) AS lo1, TO_VARCHAR(MAX(\"SEGMENT\")) AS hi1 FROM \"ANALYTICS\".\"SHOP\".\"CUSTOMERS\"",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-12",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "TOTAL",
+              "type": "text"
+            },
+            {
+              "name": "N0",
+              "type": "text"
+            },
+            {
+              "name": "D0",
+              "type": "text"
+            },
+            {
+              "name": "L0",
+              "type": "text"
+            },
+            {
+              "name": "LO0",
+              "type": "text"
+            },
+            {
+              "name": "HI0",
+              "type": "text"
+            },
+            {
+              "name": "N1",
+              "type": "text"
+            },
+            {
+              "name": "D1",
+              "type": "text"
+            },
+            {
+              "name": "L1",
+              "type": "text"
+            },
+            {
+              "name": "LO1",
+              "type": "text"
+            },
+            {
+              "name": "HI1",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "40",
+            "0",
+            "40",
+            "2",
+            "1",
+            "40",
+            "0",
+            "3",
+            "6",
+            "enterprise",
+            "smb"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT TO_VARCHAR(\"CUSTOMER_ID\") AS v, COUNT(*) AS n FROM \"ANALYTICS\".\"SHOP\".\"CUSTOMERS\" WHERE \"CUSTOMER_ID\" IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-13",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 3,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "V",
+              "type": "text"
+            },
+            {
+              "name": "N",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            },
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "completed",
+            "700"
+          ],
+          [
+            "shipped",
+            "200"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-13?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT TO_VARCHAR(\"SEGMENT\") AS v, COUNT(*) AS n FROM \"ANALYTICS\".\"SHOP\".\"CUSTOMERS\" WHERE \"SEGMENT\" IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-14",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 3,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "V",
+              "type": "text"
+            },
+            {
+              "name": "N",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            },
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "completed",
+            "700"
+          ],
+          [
+            "shipped",
+            "200"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-14?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT COUNT(*) AS total, COUNT_IF(\"ORDER_ID\" IS NULL) AS n0, APPROX_COUNT_DISTINCT(\"ORDER_ID\") AS d0, AVG(LENGTH(TO_VARCHAR(\"ORDER_ID\"))) AS l0, TO_VARCHAR(MIN(\"ORDER_ID\")) AS lo0, TO_VARCHAR(MAX(\"ORDER_ID\")) AS hi0, COUNT_IF(\"CUSTOMER_ID\" IS NULL) AS n1, APPROX_COUNT_DISTINCT(\"CUSTOMER_ID\") AS d1, AVG(LENGTH(TO_VARCHAR(\"CUSTOMER_ID\"))) AS l1, TO_VARCHAR(MIN(\"CUSTOMER_ID\")) AS lo1, TO_VARCHAR(MAX(\"CUSTOMER_ID\")) AS hi1, COUNT_IF(\"AMOUNT\" IS NULL) AS n2, APPROX_COUNT_DISTINCT(\"AMOUNT\") AS d2, AVG(LENGTH(TO_VARCHAR(\"AMOUNT\"))) AS l2, TO_VARCHAR(MIN(\"AMOUNT\")) AS lo2, TO_VARCHAR(MAX(\"AMOUNT\")) AS hi2, COUNT_IF(\"STATUS\" IS NULL) AS n3, APPROX_COUNT_DISTINCT(\"STATUS\") AS d3, AVG(LENGTH(TO_VARCHAR(\"STATUS\"))) AS l3, TO_VARCHAR(MIN(\"STATUS\")) AS lo3, TO_VARCHAR(MAX(\"STATUS\")) AS hi3, COUNT_IF(\"PAYLOAD\" IS NULL) AS n4, NULL AS d4, AVG(LENGTH(TO_VARCHAR(\"PAYLOAD\"))) AS l4, NULL AS lo4, NULL AS hi4 FROM (SELECT * FROM \"ANALYTICS\".\"SHOP\".\"ORDERS\" SAMPLE (100000 ROWS))",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-15",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "TOTAL",
+              "type": "text"
+            },
+            {
+              "name": "N0",
+              "type": "text"
+            },
+            {
+              "name": "D0",
+              "type": "text"
+            },
+            {
+              "name": "L0",
+              "type": "text"
+            },
+            {
+              "name": "LO0",
+              "type": "text"
+            },
+            {
+              "name": "HI0",
+              "type": "text"
+            },
+            {
+              "name": "N1",
+              "type": "text"
+            },
+            {
+              "name": "D1",
+              "type": "text"
+            },
+            {
+              "name": "L1",
+              "type": "text"
+            },
+            {
+              "name": "LO1",
+              "type": "text"
+            },
+            {
+              "name": "HI1",
+              "type": "text"
+            },
+            {
+              "name": "N2",
+              "type": "text"
+            },
+            {
+              "name": "D2",
+              "type": "text"
+            },
+            {
+              "name": "L2",
+              "type": "text"
+            },
+            {
+              "name": "LO2",
+              "type": "text"
+            },
+            {
+              "name": "HI2",
+              "type": "text"
+            },
+            {
+              "name": "N3",
+              "type": "text"
+            },
+            {
+              "name": "D3",
+              "type": "text"
+            },
+            {
+              "name": "L3",
+              "type": "text"
+            },
+            {
+              "name": "LO3",
+              "type": "text"
+            },
+            {
+              "name": "HI3",
+              "type": "text"
+            },
+            {
+              "name": "N4",
+              "type": "text"
+            },
+            {
+              "name": "D4",
+              "type": "text"
+            },
+            {
+              "name": "L4",
+              "type": "text"
+            },
+            {
+              "name": "LO4",
+              "type": "text"
+            },
+            {
+              "name": "HI4",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "1000",
+            "0",
+            "1000",
+            "6",
+            "1",
+            "9999",
+            "10",
+            "900",
+            "3",
+            "1",
+            "40",
+            "0",
+            "800",
+            "5",
+            "1.00",
+            "99.00",
+            "0",
+            "3",
+            "7",
+            "cancelled",
+            "shipped",
+            "5",
+            null,
+            "20",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT TO_VARCHAR(\"STATUS\") AS v, COUNT(*) AS n FROM (SELECT * FROM \"ANALYTICS\".\"SHOP\".\"ORDERS\" SAMPLE (100000 ROWS)) WHERE \"STATUS\" IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-16",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 3,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "V",
+              "type": "text"
+            },
+            {
+              "name": "N",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            },
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "completed",
+            "700"
+          ],
+          [
+            "shipped",
+            "200"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-16?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT DISTINCT s.value:\"objectName\"::STRING AS s, t.value:\"objectName\"::STRING AS t\n       FROM SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY h, LATERAL FLATTEN(input => h.BASE_OBJECTS_ACCESSED) s, LATERAL FLATTEN(input => h.OBJECTS_MODIFIED) t\n       WHERE h.QUERY_START_TIME >= DATEADD(day, -30, CURRENT_TIMESTAMP()) AND t.value:\"objectDomain\"::STRING = 'Table' AND s.value:\"objectDomain\"::STRING IN ('Table', 'View', 'Materialized view')\n       LIMIT 20000",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-17",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 2,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "S",
+              "type": "text"
+            },
+            {
+              "name": "T",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            }
+          ]
+        },
+        "data": [
+          [
+            "ANALYTICS.SHOP.ORDERS",
+            "ANALYTICS.SHOP.CUSTOMERS"
+          ],
+          [
+            "RAW.X.Y",
+            "ANALYTICS.SHOP.ORDERS"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT DISTINCT d.value:\"objectName\"::STRING AS s, d.value:\"columnName\"::STRING AS sc, t.value:\"objectName\"::STRING AS t, c.value:\"columnName\"::STRING AS tc\n         FROM SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY h, LATERAL FLATTEN(input => h.OBJECTS_MODIFIED) t,\n              LATERAL FLATTEN(input => t.value:\"columns\") c, LATERAL FLATTEN(input => c.value:\"directSources\") d\n         WHERE h.QUERY_START_TIME >= DATEADD(day, -30, CURRENT_TIMESTAMP()) AND t.value:\"objectDomain\"::STRING = 'Table'\n         LIMIT 50000",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-18",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "S",
+              "type": "text"
+            },
+            {
+              "name": "SC",
+              "type": "text"
+            },
+            {
+              "name": "T",
+              "type": "text"
+            },
+            {
+              "name": "TC",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "ANALYTICS.SHOP.ORDERS",
+            "CUSTOMER_ID",
+            "ANALYTICS.SHOP.CUSTOMERS",
+            "CUSTOMER_ID"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT REFERENCED_DATABASE || '.' || REFERENCED_SCHEMA || '.' || REFERENCED_OBJECT_NAME AS s, REFERENCING_DATABASE || '.' || REFERENCING_SCHEMA || '.' || REFERENCING_OBJECT_NAME AS t\n       FROM SNOWFLAKE.ACCOUNT_USAGE.OBJECT_DEPENDENCIES\n       WHERE REFERENCING_OBJECT_DOMAIN IN ('VIEW', 'MATERIALIZED VIEW') AND REFERENCED_OBJECT_DOMAIN IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW')",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-19",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 1,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "S",
+              "type": "text"
+            },
+            {
+              "name": "T",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 1
+            }
+          ]
+        },
+        "data": [
+          [
+            "ANALYTICS.SHOP.ORDERS",
+            "ANALYTICS.SHOP.ORDERS_V"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "SELECT QUERY_TEXT AS q, DATABASE_NAME AS db, SCHEMA_NAME AS sch, COUNT(*) AS n FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY\n       WHERE START_TIME >= DATEADD(day, -30, CURRENT_TIMESTAMP()) AND QUERY_TYPE = 'SELECT' AND EXECUTION_STATUS = 'SUCCESS' AND COALESCE(QUERY_TAG, '') <> 'metadata-collector'\n       GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 5000",
+      "status": 200,
+      "body": {
+        "code": "090001",
+        "statementHandle": "01b-20",
+        "message": "Statement executed successfully.",
+        "resultSetMetaData": {
+          "numRows": 2,
+          "format": "jsonv2",
+          "rowType": [
+            {
+              "name": "Q",
+              "type": "text"
+            },
+            {
+              "name": "DB",
+              "type": "text"
+            },
+            {
+              "name": "SCH",
+              "type": "text"
+            },
+            {
+              "name": "N",
+              "type": "text"
+            }
+          ],
+          "partitionInfo": [
+            {
+              "rowCount": 2
+            }
+          ]
+        },
+        "data": [
+          [
+            "select sum(o.amount) from orders o join shop.customers c on o.customer_id = c.customer_id where o.status = 'secret-literal'",
+            "ANALYTICS",
+            "SHOP",
+            "12"
+          ],
+          [
+            "SELECT count(*) FROM analytics.shop.customers",
+            "OTHER",
+            "PUBLIC",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-21?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "x",
+            "RAW",
+            "STANDARD",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-23?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "SHOP",
+            "ORDERS_V",
+            "VIEW",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-24?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "SHOP",
+            "ORDERS",
+            "ORDER_ID",
+            "1",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "NO",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "CUSTOMER_ID",
+            "2",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "AMOUNT",
+            "3",
+            "NUMBER",
+            null,
+            "12",
+            "2",
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "STATUS",
+            "4",
+            "TEXT",
+            "20",
+            null,
+            null,
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS",
+            "PAYLOAD",
+            "5",
+            "VARIANT",
+            null,
+            null,
+            null,
+            "YES",
+            null
+          ],
+          [
+            "SHOP",
+            "ORDERS_V",
+            "ORDER_ID",
+            "1",
+            "NUMBER",
+            null,
+            "38",
+            "0",
+            "YES",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-29?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-30?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/statements/01b-32?partition=1",
+      "status": 200,
+      "body": {
+        "data": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "EXPLAIN USING TEXT SELECT SUM(o.AMOUNT) FROM ANALYTICS.SHOP.ORDERS o",
+      "status": 422,
+      "body": {
+        "code": "002003",
+        "sqlState": "42S02",
+        "message": "SQL compilation error: Object 'EXPLAIN USING TEXT SELECT SUM(o.AMOUNT) ' does not exist or not authorized.",
+        "statementHandle": "01b-37"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "sql": "EXPLAIN USING TEXT SELECT unknown_column FROM replay_unknown_object",
+      "status": 422,
+      "body": {
+        "code": "002003",
+        "sqlState": "42S02",
+        "message": "SQL compilation error: Object 'EXPLAIN USING TEXT SELECT unknown_column' does not exist or not authorized.",
+        "statementHandle": "01b-38"
+      }
+    }
+  ]
+}

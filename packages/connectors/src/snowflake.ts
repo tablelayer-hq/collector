@@ -15,6 +15,7 @@ import {
   type RawUsage,
   type SqlValidation,
   type TestReport,
+  CLIENT_TIMEOUT_GRACE_MS,
 } from './types.ts';
 
 // Snowflake connector over the SQL API v2 (plain HTTPS, no driver). Catalog
@@ -212,6 +213,8 @@ export class SnowflakeConnector implements Connector {
       const token = this.token();
       const res = await this.fetch(`${this.origin}${path}`, {
         method,
+        // A request that gets no answer fails as a timeout instead of holding the collector.
+        signal: AbortSignal.timeout(this.timeoutMs + CLIENT_TIMEOUT_GRACE_MS),
         headers: {
           authorization: `Bearer ${token.value}`,
           'x-snowflake-authorization-token-type': token.type,

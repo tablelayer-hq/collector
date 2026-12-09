@@ -22,7 +22,11 @@ export function assertSourceSlug(slug: string): void {
 }
 
 export function encodeNsPath(namespace: readonly string[]): string {
-  return namespace.length === 0 ? '_' : namespace.map(encodeSegment).join('.');
+  if (namespace.length === 0) return '_';
+  // `_` alone marks the empty namespace, so a one-segment namespace named `_` is
+  // percent-encoded; `_` anywhere else is unambiguous and keeps its bytes.
+  if (namespace.length === 1 && namespace[0] === '_') return '%5F';
+  return namespace.map(encodeSegment).join('.');
 }
 
 export function buildSourceKey(source: string): string {
@@ -75,9 +79,14 @@ export function parseFieldKey(key: string): ParsedFieldKey {
   return { ...parseDatasetKey(datasetKey), datasetKey, field: decodeSegment(field) };
 }
 
-/** Policy match path for a field: `<source>/<nsPath>/<dataset>#<field>` with raw identifiers. */
+/**
+ * Policy and data-domain match path: `<source>/<nsPath>/<dataset>#<field>` with raw
+ * identifiers. As in keys, `_` is the empty namespace and a one-segment namespace
+ * named `_` is `%5F`, so a rule on one never covers the other.
+ */
 export function policyPath(source: string, namespace: readonly string[], dataset?: string, field?: string): string {
-  let path = `${source}/${namespace.length === 0 ? '_' : namespace.join('.')}`;
+  const ns = namespace.length === 0 ? '_' : namespace.length === 1 && namespace[0] === '_' ? '%5F' : namespace.join('.');
+  let path = `${source}/${ns}`;
   if (dataset !== undefined) path += `/${dataset}`;
   if (field !== undefined) path += `#${field}`;
   return path;

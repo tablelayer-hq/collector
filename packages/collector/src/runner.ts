@@ -12,13 +12,40 @@ import {
 } from '@ctx/protocol';
 import { EffectivePolicy, scrubLiterals } from '@ctx/policy';
 import { readFileSync } from 'node:fs';
-import { ApiConnector, type ApiSourceConfig, BigQueryConnector, ClickHouseConnector, DatabricksConnector, MongoDbConnector, MySqlConnector, RedshiftConnector, SnowflakeConnector, PostgresConnector, RecordedConnector, readCube, readDbt, readLookml, readMetricViews, readPowerBi, type Connector, type RawSource } from '@ctx/connectors';
+import {
+  ApiConnector,
+  type ApiSourceConfig,
+  BigQueryConnector,
+  ClickHouseConnector,
+  DatabricksConnector,
+  MongoDbConnector,
+  MySqlConnector,
+  RedshiftConnector,
+  SnowflakeConnector,
+  PostgresConnector,
+  RecordedConnector,
+  bigQueryErrorClass,
+  clickhouseErrorClass,
+  databricksErrorClass,
+  mongoErrorClass,
+  mysqlSourceErrorClass,
+  pgSourceErrorClass,
+  readCube,
+  readDbt,
+  readLookml,
+  readMetricViews,
+  readPowerBi,
+  snowflakeErrorClass,
+  type Connector,
+  type RawSource,
+} from '@ctx/connectors';
 import { collectorBinary, loadBrand } from '@ctx/brand';
 import type { CollectorConfig, SourceConfig } from './config.ts';
 import type { CredentialStore } from './state.ts';
 import { buildSnapshot, type BuiltSnapshot } from './payload.ts';
 import { runSampleCheck } from './sample-check.ts';
-import { ServerError, type Transport } from './transport.ts';
+import { sourceOrigins } from './origins.ts';
+import { ServerError, type EgressLog, type Transport } from './transport.ts';
 
 export const COLLECTOR_VERSION = '0.1.0';
 
@@ -41,12 +68,18 @@ function apiAuth(source: Extract<SourceConfig, { kind: 'api' }>, store: Credenti
   };
 }
 
+/** The source's time limits from collector.yaml, in the connectors' units. */
+export function sourceTimeouts(source: SourceConfig): { connectTimeoutMs: number; statementTimeoutMs: number } {
+  return { connectTimeoutMs: source.timeouts.connectSeconds * 1000, statementTimeoutMs: source.timeouts.querySeconds * 1000 };
+}
+
 export function connectorFor(source: SourceConfig, credentials?: CredentialStore): Connector {
+  const limits = sourceTimeouts(source);
   switch (source.kind) {
     case 'postgres':
-      return new PostgresConnector({ connectionString: source.connection });
+      return new PostgresConnector({ connectionString: source.connection, ...limits });
     case 'databricks':
-      return new DatabricksConnector({ host: source.host, warehouseId: source.warehouseId, auth: source.auth, sampleRows: source.sampleRows });
+      return new DatabricksConnector({ host: source.host, warehouseId: source.warehouseId, auth: source.auth, sampleRows: source.sampleRows, statementTimeoutMs: limits.statementTimeoutMs });
     case 'snowflake':
       if (source.recording) return new RecordedConnector('snowflake', source.recording);
       return new SnowflakeConnector({
@@ -56,6 +89,8 @@ export function connectorFor(source: SourceConfig, credentials?: CredentialStore
         role: source.role,
         auth: source.auth!.type === 'pat' ? source.auth! : { type: 'keypair', privateKey: source.auth!.privateKey ?? readFileSync(source.auth!.privateKeyPath!, 'utf8'), passphrase: source.auth!.passphrase },
         sampleRows: source.sampleRows,
+        baseUrl: source.baseUrl,
+        statementTimeoutMs: limits.statementTimeoutMs,
       });
     case 'bigquery':
       if (source.recording) return new RecordedConnector('bigquery', source.recording);
@@ -64,15 +99,17 @@ export function connectorFor(source: SourceConfig, credentials?: CredentialStore
         location: source.location,
         auth: source.auth!.type === 'token' ? source.auth! : { type: 'serviceAccount', credentials: source.auth!.credentials ?? readFileSync(source.auth!.credentialsPath!, 'utf8') },
         sampleRows: source.sampleRows,
+        baseUrl: source.baseUrl,
+        statementTimeoutMs: limits.statementTimeoutMs,
       });
     case 'redshift':
-      return new RedshiftConnector({ connectionString: source.connection });
+      return new RedshiftConnector({ connectionString: source.connection, ...limits });
     case 'mysql':
-      return new MySqlConnector({ connectionString: source.connection });
+      return new MySqlConnector({ connectionString: source.connection, ...limits });
     case 'clickhouse':
-      return new ClickHouseConnector({ url: source.url, user: source.user, password: source.password, sampleRows: source.sampleRows });
+      return new ClickHouseConnector({ url: source.url, user: source.user, password: source.password, sampleRows: source.sampleRows, statementTimeoutMs: limits.statementTimeoutMs });
     case 'mongodb':
-      return new MongoDbConnector({ connectionString: source.connection, sampleDocuments: source.sampleDocuments });
+      return new MongoDbConnector({ connectionString: source.connection, sampleDocuments: source.sampleDocuments, ...limits });
     case 'api':
       return new ApiConnector({
         ...(source.connector ? { connector: source.connector } : {}),
@@ -87,8 +124,51 @@ export function connectorFor(source: SourceConfig, credentials?: CredentialStore
   }
 }
 
-export async function extractSource(source: SourceConfig, policy: EffectivePolicy, credentials?: CredentialStore): Promise<RawSource> {
-  const connector = connectorFor(source, credentials);
+/**
+ * Why a call to a source failed, in the classes `collector test` and the heartbeat
+ * report: auth, permission, timeout, network, syntax, unknown_object, type or other.
+ */
+export function sourceErrorClass(kind: SourceConfig['kind'], err: unknown): string {
+  if ((err as Error | null)?.name === 'TimeoutError' || (err as Error | null)?.message === 'task timeout') return 'timeout';
+  switch (kind) {
+    case 'postgres':
+    case 'redshift':
+      return pgSourceErrorClass(err);
+    case 'mysql':
+      return mysqlSourceErrorClass(err);
+    case 'mongodb':
+      return mongoErrorClass(err);
+    case 'clickhouse':
+      return clickhouseErrorClass(err);
+    case 'snowflake':
+      return snowflakeErrorClass(err);
+    case 'bigquery':
+      return bigQueryErrorClass(err);
+    case 'databricks':
+      return databricksErrorClass(err);
+    case 'api':
+      return 'other';
+  }
+}
+
+/** Closes a connector, giving up after a few seconds: a hung source never holds the collector. */
+export async function closeConnector(connector: Connector, ms = 5_000): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  await Promise.race([connector.close().catch(() => undefined), new Promise<void>((r) => (timer = setTimeout(r, ms).unref()))]);
+  clearTimeout(timer);
+}
+
+/** Writes the source's origins (host and port) to the egress log, then opens its connector. */
+export async function openConnector(source: SourceConfig, credentials?: CredentialStore, egress?: EgressLog): Promise<Connector> {
+  if (egress) {
+    const ts = new Date().toISOString();
+    for (const o of sourceOrigins(source)) await egress.append({ ts, kind: 'source', source: source.id, sourceKind: source.kind, host: o.host, port: o.port });
+  }
+  return connectorFor(source, credentials);
+}
+
+export async function extractSource(source: SourceConfig, policy: EffectivePolicy, credentials?: CredentialStore, egress?: EgressLog): Promise<RawSource> {
+  const connector = await openConnector(source, credentials, egress);
   try {
     const raw = await connector.extract({
       profile: policy.profile,
@@ -117,7 +197,7 @@ export async function extractSource(source: SourceConfig, policy: EffectivePolic
     }
     return raw;
   } finally {
-    await connector.close();
+    await closeConnector(connector);
   }
 }
 
@@ -129,6 +209,8 @@ export interface SnapshotContext {
   privateKeyPem: string;
   /** OAuth tokens kept by `auth <source>`. */
   credentials?: CredentialStore;
+  /** Where source connections are logged (host and port). */
+  egress?: EgressLog;
   now?: () => Date;
 }
 
@@ -138,7 +220,7 @@ export function effectivePolicy(ctx: Pick<SnapshotContext, 'config' | 'serverPol
 
 export async function buildSourceSnapshot(source: SourceConfig, ctx: SnapshotContext): Promise<BuiltSnapshot> {
   const policy = effectivePolicy(ctx);
-  const raw = await extractSource(source, policy, ctx.credentials);
+  const raw = await extractSource(source, policy, ctx.credentials, ctx.egress);
   return buildSnapshot(raw, policy, {
     source: source.id,
     sourceKind: source.kind as SourceKind,
@@ -148,6 +230,36 @@ export async function buildSourceSnapshot(source: SourceConfig, ctx: SnapshotCon
     localPolicyHash: jcsHash(ctx.config.policy),
     privateKeyPem: ctx.privateKeyPem,
   });
+}
+
+/** What one source's snapshot came to in a collector round. */
+export interface SourceRound {
+  id: string;
+  status: 'ok' | 'error';
+  errorClass?: string;
+  message?: string;
+}
+
+/**
+ * Snapshots every source, one at a time. A source that fails (unreachable, refused,
+ * timed out) is reported and skipped, so it never holds the others; `send` failing (the
+ * server or the payload policy) still fails the round.
+ */
+export async function snapshotSources(sources: SourceConfig[], ctx: SnapshotContext, send: (source: SourceConfig, snapshot: BuiltSnapshot) => Promise<void>): Promise<SourceRound[]> {
+  const out: SourceRound[] = [];
+  for (const source of sources) {
+    let snap: BuiltSnapshot;
+    try {
+      snap = await buildSourceSnapshot(source, ctx);
+    } catch (err) {
+      const message = scrubLiterals(err instanceof Error ? err.message.split('\n')[0]! : String(err));
+      out.push({ id: source.id, status: 'error', errorClass: sourceErrorClass(source.kind, err), message });
+      continue;
+    }
+    await send(source, snap);
+    out.push({ id: source.id, status: 'ok' });
+  }
+  return out;
 }
 
 /** Upload protocol: manifest, missing parts, complete. */
@@ -171,10 +283,10 @@ export async function uploadSnapshot(snapshot: BuiltSnapshot, transport: Transpo
 
 const TASK_TIMEOUTS: Record<string, number> = { 'evidence.join': 120_000, 'validate.sql': 60_000, 'profile.dataset': 300_000, 'publish.metric_view': 180_000, 'check.sample': 180_000 };
 
-export async function executeTask(task: Task, config: CollectorConfig, credentials?: CredentialStore): Promise<{ status: 'ok' | 'error'; result?: unknown; error?: { code: string; message: string } }> {
+export async function executeTask(task: Task, config: CollectorConfig, credentials?: CredentialStore, egress?: EgressLog): Promise<{ status: 'ok' | 'error'; result?: unknown; error?: { code: string; message: string } }> {
   const source = config.sources.find((s) => s.id === task.source);
   if (!source) return { status: 'error', error: { code: 'unknown_source', message: 'source not configured on this collector' } };
-  const connector = connectorFor(source, credentials);
+  const connector = await openConnector(source, credentials, egress);
   const timeout = TASK_TIMEOUTS[task.kind] ?? 60_000;
   try {
     const work = (async () => {
@@ -216,9 +328,10 @@ export async function executeTask(task: Task, config: CollectorConfig, credentia
     const timer = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('task timeout')), timeout).unref());
     return await Promise.race([work, timer]);
   } catch (err) {
-    return { status: 'error', error: { code: 'task_failed', message: scrubLiterals(err instanceof Error ? err.message : String(err)) } };
+    const timedOut = sourceErrorClass(source.kind, err) === 'timeout';
+    return { status: 'error', error: { code: timedOut ? 'timeout' : 'task_failed', message: scrubLiterals(err instanceof Error ? err.message : String(err)) } };
   } finally {
-    await connector.close();
+    await closeConnector(connector);
   }
 }
 

@@ -1,8 +1,12 @@
 import pg from 'pg';
 import { scrubLiterals, type RawField } from '@ctx/policy';
 import {
+  CLIENT_TIMEOUT_GRACE_MS,
+  DEFAULT_CONNECT_TIMEOUT_MS,
+  DEFAULT_STATEMENT_TIMEOUT_MS,
   logicalTypeOf,
   type Connector,
+  type SourceTimeouts,
   type ExtractOptions,
   type JoinEvidence,
   type JoinEvidenceInput,
@@ -17,10 +21,19 @@ import {
 // scan mode runs aggregate queries and needs SELECT. Values read here stay in
 // memory and reach the payload only through the redactor.
 
-export interface PostgresConfig {
+export interface PostgresConfig extends SourceTimeouts {
   connectionString: string;
   database?: string;
-  statementTimeoutMs?: number;
+}
+
+/**
+ * Pool limits shared by the Postgres and Redshift connectors: the connect timeout covers
+ * the login, and a client-side query timeout backs the server's statement_timeout, so a
+ * server that stops answering fails the call instead of holding it.
+ */
+export function pgTimeouts(config: SourceTimeouts): { connectionTimeoutMillis: number; query_timeout: number; statementTimeoutMs: number } {
+  const statementTimeoutMs = config.statementTimeoutMs ?? DEFAULT_STATEMENT_TIMEOUT_MS;
+  return { connectionTimeoutMillis: config.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS, query_timeout: statementTimeoutMs + CLIENT_TIMEOUT_GRACE_MS, statementTimeoutMs };
 }
 
 const SYSTEM_SCHEMAS = ['pg_catalog', 'information_schema', 'pg_toast'];
@@ -80,8 +93,9 @@ export class PostgresConnector implements Connector {
   private readonly timeoutMs: number;
 
   constructor(config: PostgresConfig) {
-    this.pool = new pg.Pool({ connectionString: config.connectionString, max: 2, application_name: 'metadata-collector' });
-    this.timeoutMs = config.statementTimeoutMs ?? 60_000;
+    const { statementTimeoutMs, ...limits } = pgTimeouts(config);
+    this.pool = new pg.Pool({ connectionString: config.connectionString, max: 2, application_name: 'metadata-collector', ...limits });
+    this.timeoutMs = statementTimeoutMs;
   }
 
   async close(): Promise<void> {
@@ -90,11 +104,16 @@ export class PostgresConnector implements Connector {
 
   private async query<T extends pg.QueryResultRow>(text: string, values: unknown[] = []): Promise<T[]> {
     const client = await this.pool.connect();
+    let failed: Error | undefined;
     try {
       await client.query(`SET statement_timeout = ${Math.floor(this.timeoutMs)}`);
       return (await client.query<T>({ text, values })).rows;
+    } catch (err) {
+      failed = err as Error;
+      throw err;
     } finally {
-      client.release();
+      // A connection that failed mid-call is dropped, never handed out again.
+      client.release(failed);
     }
   }
 
@@ -111,7 +130,7 @@ export class PostgresConnector implements Connector {
       if (!priv?.pgss) missing.push('pg_stat_statements extension (usage)');
       return { connected: true, features: { catalog: true, scan: !!priv?.select_any, usage: !!priv?.pgss, explain: true }, missingGrants: missing };
     } catch (err) {
-      return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: errorClassOf(err) };
+      return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: pgSourceErrorClass(err) };
     }
   }
 
@@ -340,8 +359,10 @@ export class PostgresConnector implements Connector {
   }
 
   async validateSql(sql: string, timeoutMs: number): Promise<SqlValidation> {
-    const client = await this.pool.connect();
+    let client: pg.PoolClient | undefined;
+    let failed: Error | undefined;
     try {
+      client = await this.pool.connect();
       await client.query('BEGIN READ ONLY');
       await client.query(`SET LOCAL statement_timeout = ${Math.min(Math.floor(timeoutMs), 60_000)}`);
       // The extended protocol accepts exactly one statement (pg sends empty `values` over the
@@ -352,10 +373,13 @@ export class PostgresConnector implements Connector {
       const plan = res.rows[0]?.['QUERY PLAN'];
       return { status: 'pass', referenced: referencedFromPlan(plan) };
     } catch (err) {
+      failed = err as Error;
       return { status: 'fail', errorClass: errorClassOf(err), message: scrubLiterals(err instanceof Error ? err.message : String(err)), referenced: { datasets: [], fields: [] } };
     } finally {
-      await client.query('ROLLBACK').catch(() => undefined);
-      client.release();
+      if (client) {
+        await client.query('ROLLBACK').catch((err: Error) => (failed ??= err));
+        client.release(failed);
+      }
     }
   }
 }
@@ -374,7 +398,21 @@ export function errorClassOf(err: unknown): NonNullable<SqlValidation['errorClas
   if (code.startsWith('42804') || code === '22P02') return 'type';
   if (code === '57014') return 'timeout';
   if (code === '25006') return 'permission';
+  // Client-side limits (connect timeout, query read timeout) carry no SQLSTATE.
+  if (!code && /time(d)? ?out|timeout/i.test((err as Error | null)?.message ?? '')) return 'timeout';
   return 'other';
+}
+
+/**
+ * Why a Postgres or Redshift connection failed: `auth` for a refused login (28P01 wrong
+ * password, 28000 no such role or no pg_hba entry), `network` when the host cannot be
+ * reached, otherwise the statement error class.
+ */
+export function pgSourceErrorClass(err: unknown): string {
+  const code = (err as { code?: string } | null)?.code ?? '';
+  if (code === '28P01' || code === '28000') return 'auth';
+  if (['ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'ENETUNREACH', 'EAI_AGAIN'].includes(code)) return 'network';
+  return errorClassOf(err);
 }
 
 function referencedFromPlan(plan: unknown): { datasets: string[]; fields: string[] } {

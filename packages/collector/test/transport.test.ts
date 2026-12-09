@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Policy, generateKeyPair, sha256Hex, verifyRequest } from '@ctx/protocol';
 import { EffectivePolicy } from '@ctx/policy';
-import { EgressLog, HttpTransport, PolicyViolationError, buildSnapshot } from '../src/index.ts';
+import { EgressLog, HttpTransport, PolicyViolationError, buildSnapshot, serverBoundEntries } from '../src/index.ts';
 
 // I2: only payloads that pass the policy leave, and every body is in the egress log
 // (hashed and fsynced) before it is sent.
@@ -120,5 +120,25 @@ describe('transport timeouts and retries', () => {
     const redirect = (async () => (n++, new Response(null, { status: 302, headers: { location: 'http://elsewhere.test/' } }))) as unknown as typeof fetch;
     await expect((await transport(redirect)).t.send('tasks', 'GET', '/v1/collector/tasks', null)).rejects.toThrow(/redirect/);
     expect(n).toBe(2);
+  });
+});
+
+describe('server-bound egress entries', () => {
+  const request = (path: string, sha256: string) => ({ ts: '2026-12-01T00:00:00.000Z', method: 'POST', path, sha256, bytes: 2, kind: 'manifest' });
+  const source = { ts: '2026-12-01T00:00:00.000Z', kind: 'source', source: 'wh', sourceKind: 'postgres', host: 'db.example.test', port: 5432 };
+  const lines = (entries: object[]) => `${entries.map((e) => JSON.stringify(e)).join('\n')}\n`;
+
+  it('reads a log written before source entries existed unchanged', () => {
+    const old = [request('/v1/collector/register', 'a'), request('/v1/ingest/snapshots', 'b')];
+    expect(serverBoundEntries(lines(old))).toEqual(old);
+  });
+
+  it('leaves out source entries and dry runs, keeping the order of requests', () => {
+    const log = lines([source, request('/v1/ingest/snapshots', 'b'), { ...request('/v1/ingest/snapshots', 'c'), dryRun: true }, { ...source, host: 'db2.example.test' }, request('/v1/collector/heartbeat', 'd')]);
+    expect(serverBoundEntries(log).map((e) => `${e.method} ${e.path} ${e.sha256}`)).toEqual(['POST /v1/ingest/snapshots b', 'POST /v1/collector/heartbeat d']);
+  });
+
+  it('is empty for an empty log', () => {
+    expect(serverBoundEntries('')).toEqual([]);
   });
 });

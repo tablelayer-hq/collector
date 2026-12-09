@@ -21,13 +21,36 @@ export interface EgressEntry {
   dryRun?: true;
 }
 
+/** A connection the collector opens to one of its own sources: where, never what. */
+export interface SourceEgressEntry {
+  ts: string;
+  kind: 'source';
+  source: string;
+  sourceKind: string;
+  host: string;
+  port: number | null;
+}
+
+/**
+ * The log entries the server's own egress record mirrors: requests actually sent. Source
+ * entries stay local and dry runs send nothing. A log written before source entries
+ * existed is all requests, so it verifies the same way.
+ */
+export function serverBoundEntries(text: string): EgressEntry[] {
+  return text
+    .split('\n')
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as EgressEntry | SourceEgressEntry)
+    .filter((e): e is EgressEntry => e.kind !== 'source' && !(e as EgressEntry).dryRun);
+}
+
 export class EgressLog {
   readonly path: string;
   constructor(stateDir: string) {
     this.path = join(stateDir, 'egress.log');
   }
 
-  async append(entry: EgressEntry): Promise<void> {
+  async append(entry: EgressEntry | SourceEgressEntry): Promise<void> {
     const handle = await open(this.path, 'a', 0o600);
     try {
       await handle.write(`${JSON.stringify(entry)}\n`);

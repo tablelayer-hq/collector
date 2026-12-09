@@ -1,7 +1,7 @@
 import { scrubLiterals, type RawField } from '@ctx/policy';
 import type { LogicalType } from '@ctx/protocol';
 import { usageFromQueries } from './postgres.ts';
-import type { Connector, ExtractOptions, JoinEvidence, JoinEvidenceInput, RawDataset, RawSource, RawUsage, SqlValidation, TestReport } from './types.ts';
+import { CLIENT_TIMEOUT_GRACE_MS, DEFAULT_STATEMENT_TIMEOUT_MS, type Connector, type ExtractOptions, type JoinEvidence, type JoinEvidenceInput, type RawDataset, type RawSource, type RawUsage, type SourceTimeouts, type SqlValidation, type TestReport } from './types.ts';
 
 // ClickHouse connector over the HTTP interface (fetch, no driver; namespace
 // [database]). Every request runs with readonly=1 and max_execution_time.
@@ -10,13 +10,12 @@ import type { Connector, ExtractOptions, JoinEvidence, JoinEvidenceInput, RawDat
 // the policy allows scanning. Values stay in memory and reach the payload
 // only through the redactor.
 
-export interface ClickHouseConfig {
+export interface ClickHouseConfig extends SourceTimeouts {
   /** HTTP(S) interface, e.g. https://host:8443 */
   url: string;
   user: string;
   password: string;
   sampleRows?: number | undefined;
-  statementTimeoutMs?: number | undefined;
   fetch?: typeof fetch | undefined;
 }
 
@@ -170,7 +169,7 @@ export class ClickHouseConnector implements Connector {
     if (!/^https:\/\//.test(this.url) && !/^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(this.url)) throw new Error('ClickHouse url must be an https:// endpoint');
     this.auth = `Basic ${Buffer.from(`${config.user}:${config.password}`).toString('base64')}`;
     this.fetch = config.fetch ?? fetch;
-    this.timeoutMs = config.statementTimeoutMs ?? 60_000;
+    this.timeoutMs = config.statementTimeoutMs ?? DEFAULT_STATEMENT_TIMEOUT_MS;
     this.sampleRows = Math.min(Math.max(config.sampleRows ?? 100_000, 1_000), 1_000_000);
   }
 
@@ -211,7 +210,7 @@ export class ClickHouseConnector implements Connector {
         method: 'POST',
         headers: { authorization: this.auth, 'content-type': 'text/plain; charset=utf-8' },
         body: format ? `${sql}\nFORMAT JSON` : sql,
-        signal: AbortSignal.timeout(timeoutMs + 10_000),
+        signal: AbortSignal.timeout(timeoutMs + CLIENT_TIMEOUT_GRACE_MS),
       });
     } catch (err) {
       const name = (err as Error)?.name;
@@ -227,17 +226,19 @@ export class ClickHouseConnector implements Connector {
   }
 
   async test(): Promise<TestReport> {
+    // Probes are quick; the source's own limit still applies when it is shorter.
+    const probe = Math.min(30_000, this.timeoutMs);
     try {
-      await this.query('SELECT currentUser() AS u', 30_000);
+      await this.query('SELECT currentUser() AS u', probe);
     } catch (err) {
       return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: clickhouseErrorClass(err) };
     }
-    const can = (sql: string) => this.query(sql, 30_000).then(() => true, () => false);
+    const can = (sql: string) => this.query(sql, probe).then(() => true, () => false);
     const catalog = await can('SELECT 1 FROM system.columns LIMIT 1');
     const usage = await can('SELECT 1 FROM system.query_log LIMIT 1');
     // SELECT (or ALL) on anything but system; FINAL folds in grants that come through roles.
-    const grants = await this.query('SHOW GRANTS FINAL', 30_000)
-      .catch(() => this.query('SHOW GRANTS', 30_000))
+    const grants = await this.query('SHOW GRANTS FINAL', probe)
+      .catch(() => this.query('SHOW GRANTS', probe))
       .then((rows) => rows.map((r) => String(Object.values(r)[0] ?? '')), () => [] as string[]);
     const select = grants.some((g) => {
       const m = /^GRANT\s+(.+?)\s+ON\s+(\S+)\s+TO\b/i.exec(g);

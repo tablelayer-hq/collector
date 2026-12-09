@@ -8,8 +8,21 @@ import { Policy } from '@ctx/protocol';
 
 const NamespaceSel = z.union([z.string().transform((s) => s.split('.')), z.array(z.string())]);
 
+// Time limits per source (seconds). A source that stops answering fails its snapshot or
+// task with error class `timeout`; the other sources and the task loop keep going.
+export const DEFAULT_TIMEOUTS = { connectSeconds: 15, querySeconds: 120 } as const;
+const Timeouts = z
+  .object({
+    /** Opening a connection, login included. HTTP sources count it in each request. */
+    connectSeconds: z.number().int().min(1).max(300).default(DEFAULT_TIMEOUTS.connectSeconds),
+    /** One statement or API request: server-side where supported, with a client-side guard. */
+    querySeconds: z.number().int().min(1).max(3600).default(DEFAULT_TIMEOUTS.querySeconds),
+  })
+  .default(DEFAULT_TIMEOUTS);
+
 const SourceBase = z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,62}$/),
+  timeouts: Timeouts,
   include: z.array(NamespaceSel).optional(),
   exclude: z.array(NamespaceSel).optional(),
   dbt: z
@@ -48,6 +61,13 @@ const ApiAuth = z.discriminatedUnion('type', [
   z.object({ type: z.literal('none') }),
 ]);
 
+// Credentials travel with every request, so plain HTTP is accepted only on loopback
+// (as for Databricks and ClickHouse).
+const ApiOrigin = z
+  .string()
+  .url()
+  .refine((u) => /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(u), { message: 'must be an https:// URL (http only on 127.0.0.1 or localhost)' });
+
 export const SourceConfig = z.discriminatedUnion('kind', [
   SourceBase.extend({ kind: z.literal('postgres'), connection: z.string().min(1) }),
   // Snowflake: live over the SQL API (key pair or programmatic access token), or a recorded fixture.
@@ -65,6 +85,8 @@ export const SourceConfig = z.discriminatedUnion('kind', [
       ])
       .optional(),
     sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000),
+    // Another API origin instead of https://<account>.snowflakecomputing.com: a proxy, a private endpoint or a test stand-in.
+    baseUrl: ApiOrigin.optional(),
   }).refine((s) => Boolean(s.recording) || Boolean(s.account && s.user && s.warehouse && s.auth), { message: 'set recording, or account, user, warehouse and auth' }),
   // BigQuery: live over the REST API (service account key or access token), or a recorded fixture.
   SourceBase.extend({
@@ -79,6 +101,8 @@ export const SourceConfig = z.discriminatedUnion('kind', [
       ])
       .optional(),
     sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000),
+    // Another API origin instead of https://bigquery.googleapis.com: a proxy, a private endpoint or a test stand-in.
+    baseUrl: ApiOrigin.optional(),
   }).refine((s) => Boolean(s.recording) || Boolean(s.projectId && s.auth), { message: 'set recording, or projectId and auth' }),
   SourceBase.extend({ kind: z.literal('redshift'), connection: z.string().min(1) }),
   SourceBase.extend({ kind: z.literal('mysql'), connection: z.string().min(1) }),

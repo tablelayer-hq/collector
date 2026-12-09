@@ -14,6 +14,7 @@ import {
   type RawUsage,
   type SqlValidation,
   type TestReport,
+  CLIENT_TIMEOUT_GRACE_MS,
 } from './types.ts';
 
 // Databricks connector over the SQL Statement Execution API (plain HTTPS to a
@@ -129,6 +130,7 @@ export class DatabricksConnector implements Connector {
     // OAuth machine-to-machine: client credentials for a service principal.
     const res = await this.fetch(`${this.host}/oidc/v1/token`, {
       method: 'POST',
+      signal: AbortSignal.timeout(this.timeoutMs + CLIENT_TIMEOUT_GRACE_MS),
       headers: { authorization: `Basic ${Buffer.from(`${auth.clientId}:${auth.clientSecret}`).toString('base64')}`, 'content-type': 'application/x-www-form-urlencoded' },
       body: 'grant_type=client_credentials&scope=all-apis',
     });
@@ -141,6 +143,8 @@ export class DatabricksConnector implements Connector {
   private async api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
     const res = await this.fetch(`${this.host}${path}`, {
       method: init.method ?? 'GET',
+      // A request that gets no answer fails as a timeout instead of holding the collector.
+      signal: AbortSignal.timeout(this.timeoutMs + CLIENT_TIMEOUT_GRACE_MS),
       headers: { authorization: `Bearer ${await this.bearer()}`, 'content-type': 'application/json' },
       ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
     });
