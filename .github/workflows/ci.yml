@@ -1,6 +1,7 @@
-# Checks on every pull request and on main: generated files, brand guard (secret
-# BRAND_FORBIDDEN adds words), public-deps guard, typecheck, tests (testcontainers
-# on the runner's Docker), and the container image build.
+# Checks on every pull request and on main: known vulnerabilities (OSV-Scanner),
+# generated files, brand guard (secret BRAND_FORBIDDEN adds words), public-deps guard,
+# typecheck, tests (testcontainers on the runner's Docker), and the container image
+# build.
 name: ci
 on:
   pull_request:
@@ -12,6 +13,31 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Known vulnerabilities in the lockfile (OSV-Scanner): high and critical findings (CVSS
+  # 7 or more, or unscored, as for malicious packages) fail; lower ones are listed in the
+  # job summary. Accepted findings go in osv-scanner.toml with a reason and an expiry.
+  osv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: OSV-Scanner
+        run: |
+          # osv-scanner v2.7.1. Exit 1 means findings (judged below); anything above is a failure of the scan.
+          set +e
+          docker run --rm -v "$PWD:/src:ro" -v "$RUNNER_TEMP:/out" -w /src \
+            ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde \
+            scan source -r --format json --output-file /out/osv.json .
+          code=$?
+          set -e
+          if [ "$code" -gt 1 ]; then echo "::error::osv-scanner failed with exit code $code"; exit "$code"; fi
+          jq -r '.results[]?.packages[]? | .package as $p | .groups[]? | "\(.max_severity // "?")\t\($p.ecosystem) \($p.name)@\($p.version)\t\(.ids | join(" "))"' "$RUNNER_TEMP/osv.json" | sort -rn | tee -a "$GITHUB_STEP_SUMMARY"
+          blocking=$(jq '[.results[]?.packages[]?.groups[]? | select((.max_severity // "") == "" or ((.max_severity | tonumber) >= 7))] | length' "$RUNNER_TEMP/osv.json")
+          if [ "$blocking" -gt 0 ]; then
+            echo "::error::$blocking high or critical finding(s); upgrade, or list them in osv-scanner.toml with a reason and an expiry"
+            exit 1
+          fi
+
   check:
     runs-on: ubuntu-24.04
     steps:
