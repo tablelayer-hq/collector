@@ -10,7 +10,7 @@ import { CollectorConfigResponse, Policy, RegisterResponse, Task, canonicalize, 
 import { CompiledPolicy } from '@ctx/policy';
 import { ConfigError, loadConfig, type CollectorConfig } from './config.ts';
 import { decodePart } from './payload.ts';
-import { COLLECTOR_VERSION, buildSourceSnapshot, connectorFor, effectivePolicy, executeTask, postTaskResult, uploadSnapshot } from './runner.ts';
+import { COLLECTOR_VERSION, effectivePolicy, executeTask, openConnector, postTaskResult, snapshotSources, uploadSnapshot, type SourceRound } from './runner.ts';
 import { signIn } from './signin.ts';
 import { StateDir, fingerprint } from './state.ts';
 import { EgressLog, FileTransport, HttpTransport, PolicyViolationError, ServerError } from './transport.ts';
@@ -119,7 +119,7 @@ export function program(): Command {
       const state = stateDir(opts);
       await state.ensure();
       await signIn(source, state.credentials(), { log: (line) => console.log(line), ...(opts.open ? { open: openBrowser } : {}) });
-      const report = await connectorFor(source, state.credentials()).test();
+      const report = await (await openConnector(source, state.credentials(), new EgressLog(state.dir))).test();
       console.log(report.connected ? `${sourceId}: signed in; tokens saved in ${state.credentials().dir}` : `${sourceId}: signed in, but the test call failed (${report.errorClass})`);
       if (!report.connected) process.exitCode = EXIT.auth;
     });
@@ -128,10 +128,12 @@ export function program(): Command {
     .option('--source <id>')
     .action(async (opts: { config: string; stateDir?: string; source?: string }) => {
       const config = await loadConfig(opts.config);
-      const credentials = stateDir(opts).credentials();
+      const state = stateDir(opts);
+      await state.ensure();
+      const credentials = state.credentials();
       let failed = false;
       for (const source of config.sources.filter((s) => !opts.source || s.id === opts.source)) {
-        const connector = connectorFor(source, credentials);
+        const connector = await openConnector(source, credentials, new EgressLog(state.dir));
         try {
           const report = await connector.test();
           failed ||= !report.connected;
@@ -159,8 +161,9 @@ export function program(): Command {
         ({ policy: serverPolicy, version: policyVersion } = await refreshServerPolicy(transport, state));
         transport.setGuard({ policy: effectivePolicy({ config, serverPolicy }) });
       }
-      for (const source of config.sources.filter((s) => !opts.source || s.id === opts.source)) {
-        const snap = await buildSourceSnapshot(source, { config, serverPolicy, policyVersion, collectorId: reg?.collectorId ?? 'unregistered', privateKeyPem: key.privateKeyPem, credentials: state.credentials() });
+      const sources = config.sources.filter((s) => !opts.source || s.id === opts.source);
+      const ctx = { config, serverPolicy, policyVersion, collectorId: reg?.collectorId ?? 'unregistered', privateKeyPem: key.privateKeyPem, credentials: state.credentials(), egress: new EgressLog(state.dir) };
+      const rounds = await snapshotSources(sources, ctx, async (source, snap) => {
         if (opts.dryRun) {
           const out = join(opts.out, source.id);
           const ft = new FileTransport(out, new EgressLog(state.dir), { policy: effectivePolicy({ config, serverPolicy }) });
@@ -174,7 +177,8 @@ export function program(): Command {
           const res = await uploadSnapshot(snap, transport!);
           console.log(`${source.id}: ${res.status} ${res.ingestId}; ${summarise(snap.parts.map((p) => decodePart(p.body)))}`);
         }
-      }
+      });
+      reportFailed(rounds);
     });
 
   withConfig(cli.command('run'))
@@ -187,21 +191,24 @@ export function program(): Command {
       process.on('SIGTERM', () => (stopping = true));
       let nextSnapshot = 0;
       let backoff = 0;
+      // The last round's outcome per source, for the heartbeat.
+      let rounds: SourceRound[] = config.sources.map((s) => ({ id: s.id, status: 'ok' }));
       while (!stopping) {
         try {
           const { policy, version } = await refreshServerPolicy(transport, state);
           transport.setGuard({ policy: effectivePolicy({ config, serverPolicy: policy }) });
           if (Date.now() >= nextSnapshot) {
-            for (const source of config.sources) {
-              const snap = await buildSourceSnapshot(source, { config, serverPolicy: policy, policyVersion: version, collectorId: reg!.collectorId, privateKeyPem: key.privateKeyPem, credentials: state.credentials() });
+            const ctx = { config, serverPolicy: policy, policyVersion: version, collectorId: reg!.collectorId, privateKeyPem: key.privateKeyPem, credentials: state.credentials(), egress: new EgressLog(state.dir) };
+            rounds = await snapshotSources(config.sources, ctx, async (_, snap) => {
               await uploadSnapshot(snap, transport);
-            }
+            });
+            reportFailed(rounds);
             nextSnapshot = Date.now() + config.schedule.snapshotEveryMinutes * 60_000;
           }
           const res = await transport.send('tasks', 'GET', `/v1/collector/tasks?wait=${opts.once ? 0 : 25}`, null);
           const tasks = ((res.json as { tasks?: unknown[] } | null)?.tasks ?? []).map((t) => Task.parse(t));
-          for (const task of tasks) await postTaskResult(task, await executeTask(task, config, state.credentials()), transport, key.privateKeyPem);
-          const hb = { version: COLLECTOR_VERSION, uptimeSeconds: Math.floor((Date.now() - started) / 1000), sources: config.sources.map((s) => ({ id: s.id, status: 'ok' as const })), counts: { tasks: tasks.length } };
+          for (const task of tasks) await postTaskResult(task, await executeTask(task, config, state.credentials(), new EgressLog(state.dir)), transport, key.privateKeyPem);
+          const hb = { version: COLLECTOR_VERSION, uptimeSeconds: Math.floor((Date.now() - started) / 1000), sources: rounds.map((r) => ({ id: r.id, status: r.status, ...(r.errorClass ? { errorClass: r.errorClass } : {}) })), counts: { tasks: tasks.length } };
           await transport.send('heartbeat', 'POST', '/v1/collector/heartbeat', Buffer.from(JSON.stringify(hb)));
           backoff = 0;
         } catch (err) {
@@ -251,6 +258,12 @@ export function program(): Command {
     });
 
   return cli;
+}
+
+/** Prints each failed source; the command then exits with the source code, after the others ran. */
+function reportFailed(rounds: SourceRound[]): void {
+  for (const r of rounds.filter((x) => x.status === 'error')) console.error(`${r.id}: snapshot failed (${r.errorClass ?? 'other'}): ${r.message ?? ''}`);
+  if (rounds.some((r) => r.status === 'error')) process.exitCode = EXIT.source;
 }
 
 function starterConfig(url: string): string {

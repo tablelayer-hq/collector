@@ -27,7 +27,8 @@ node packages/collector/src/cli.ts inspect ./payload/warehouse
 ```
 
 `--dry-run` writes the exact compressed bytes that would be sent, a readable copy of
-each part, and an entry per request in the local egress log.
+each part, and an entry per request in the local egress log. The log also lists every
+source the collector connects to, by host and port only (`kind: source`).
 
 ## Databases and warehouses
 
@@ -42,6 +43,24 @@ each part, and an entry per request in the local egress log.
 | `clickhouse` | HTTP interface, `readonly` on every query | system.tables and columns, primary and sorting keys | bounded sample | system.query_log | `EXPLAIN SYNTAX` and `EXPLAIN PLAN` |
 | `mongodb` | `mongodb` driver | collections, fields and types inferred from a sample, unique indexes | value lists from the sample | – | – (no SQL) |
 
+Every source has time limits, set per source in `collector.yaml`:
+
+```yaml
+sources:
+  - id: warehouse
+    kind: postgres
+    connection: ${WAREHOUSE_URL}
+    timeouts: { connectSeconds: 15, querySeconds: 120 }   # the defaults
+```
+
+`connectSeconds` (1 to 300) bounds opening a connection, login included; HTTP sources
+count it in each request. `querySeconds` (1 to 3600) bounds one statement or API request:
+on the server where the source supports it (`statement_timeout`, `MAX_EXECUTION_TIME`,
+`maxTimeMS`, `max_execution_time`), with a client-side guard a few seconds later. A source
+that stops answering fails its snapshot or task with error class `timeout`; the other
+sources, the task loop and the heartbeat carry on, and the heartbeat reports the failed
+source with its class (`auth`, `permission`, `timeout`, `network` or `other`).
+
 Statement texts from query history stay in memory: only table, column and function
 names with counts are kept, never literals. `collector test` reports what each source
 can do with the grants it has and prints a script for the rest.
@@ -51,6 +70,12 @@ servers in containers; Postgres against a real server; Redshift against Postgres
 stand-ins for its system views; Snowflake, BigQuery and Databricks against simulated
 APIs. Before relying on the last four in production, run `collector test` and a dry run
 against a real account.
+
+Snowflake and BigQuery take an optional `baseUrl` that replaces the vendor's API
+origin (`https://<account>.snowflakecomputing.com`, `https://bigquery.googleapis.com`),
+for proxies, private endpoints and testing. Credentials go to that origin, so it must
+be `https://`; plain `http://` is accepted only on `127.0.0.1` or `localhost`, as for
+Databricks and ClickHouse.
 
 ## Databricks
 

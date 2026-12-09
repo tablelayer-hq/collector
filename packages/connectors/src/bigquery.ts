@@ -14,6 +14,7 @@ import {
   type RawUsage,
   type SqlValidation,
   type TestReport,
+  CLIENT_TIMEOUT_GRACE_MS,
 } from './types.ts';
 
 // BigQuery connector over the REST API v2 (plain HTTPS, no client library).
@@ -204,6 +205,7 @@ export class BigQueryConnector implements Connector {
     const assertion = `${unsigned}.${b64url(sign('sha256', Buffer.from(unsigned), key.private_key.replace(/\\n/g, '\n')))}`;
     const res = await this.fetch(aud, {
       method: 'POST',
+      signal: AbortSignal.timeout(this.timeoutMs + CLIENT_TIMEOUT_GRACE_MS),
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }).toString(),
     });
@@ -222,6 +224,8 @@ export class BigQueryConnector implements Connector {
     for (let attempt = 0; ; attempt++) {
       const res = await this.fetch(`${this.origin}/bigquery/v2${path}${qs ? `?${qs}` : ''}`, {
         method: init.method ?? 'GET',
+        // A request that gets no answer fails as a timeout instead of holding the collector.
+        signal: AbortSignal.timeout(this.timeoutMs + CLIENT_TIMEOUT_GRACE_MS),
         headers: { authorization: `Bearer ${await this.bearer()}`, 'content-type': 'application/json', accept: 'application/json' },
         ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
       });

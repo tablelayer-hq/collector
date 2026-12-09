@@ -1,0 +1,33 @@
+{
+  "schema": "ctx.snapshot-manifest/1",
+  "source": "warehouse",
+  "sourceKind": "postgres",
+  "takenAt": "2026-12-05T03:00:00.000Z",
+  "collector": {
+    "id": "col_fixture",
+    "version": "0.1.0"
+  },
+  "policy": {
+    "level": "L2",
+    "profile": "catalog",
+    "policyVersion": 1,
+    "localPolicyHash": "sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec"
+  },
+  "complete": true,
+  "parts": [
+    {
+      "n": 0,
+      "namespaces": [
+        [
+          "shop",
+          "core"
+        ]
+      ],
+      "sha256": "abc6a40086e2c889016ff388b7fa900d8a83db86f8c6ddf6195f95b5f0340680",
+      "bytes": 3851,
+      "encoding": "identity"
+    }
+  ],
+  "contentHash": "sha256:ef41ba14721de972b91ef1935bf48165f22161307c4a9dc16ee90ba0ea373c35",
+  "signature": "ed25519:lNGtJcG83GctgNHlCcUFul6j6GpCbPvWTQdCANdG3O6OiAxJinC9WamKopNxE58L+/s3GqJbA2PXzmGPPMZQAA=="
+}

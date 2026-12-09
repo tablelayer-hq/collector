@@ -1,0 +1,14 @@
+{
+  "taskId": "tsk_fixture",
+  "status": "ok",
+  "result": {
+    "containment": 0.98,
+    "sampleSize": 1000,
+    "matched": 980,
+    "targetUniqueness": 1,
+    "quality": "sampled",
+    "measuredAt": "2026-12-05T03:01:00.000Z"
+  },
+  "contentHash": "sha256:c10440d5e557550592586359bb0624cca21c2e8068e5f13fad7165837ff3caac",
+  "signature": "ed25519:3NFrGHFRag7mD+JnPGoMW1cULgexKBjDk8yatdxu1sw3gIw2Vbmi4WSeCLJJaPVu3Mos470JvU1LGOQjGwOfDw=="
+}

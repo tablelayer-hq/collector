@@ -2,16 +2,15 @@ import mysql from 'mysql2/promise';
 import { scrubLiterals, type RawField } from '@ctx/policy';
 import type { LogicalType } from '@ctx/protocol';
 import { usageFromQueries } from './postgres.ts';
-import type { Connector, ExtractOptions, JoinEvidence, JoinEvidenceInput, RawDataset, RawSource, RawUsage, SqlValidation, TestReport } from './types.ts';
+import { CLIENT_TIMEOUT_GRACE_MS, DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_STATEMENT_TIMEOUT_MS, type Connector, type ExtractOptions, type JoinEvidence, type JoinEvidenceInput, type RawDataset, type RawSource, type RawUsage, type SourceTimeouts, type SqlValidation, type TestReport } from './types.ts';
 
 // MySQL connector (mysql2, namespace [schema]). Catalog mode reads
 // information_schema and index cardinality; scan mode runs aggregates over a
 // bounded sample and needs SELECT. Values read here stay in memory and reach
 // the payload only through the redactor.
 
-export interface MySqlConfig {
+export interface MySqlConfig extends SourceTimeouts {
   connectionString: string;
-  statementTimeoutMs?: number | undefined;
 }
 
 type Row = Record<string, unknown>;
@@ -89,6 +88,18 @@ export function mysqlErrorClass(err: unknown): NonNullable<SqlValidation['errorC
   return 'other';
 }
 
+/**
+ * Why a MySQL connection failed: `auth` for a refused login (1045 wrong user or
+ * password, 1044 no access to the database, 1698 socket or plugin login refused),
+ * `network` when the host cannot be reached, otherwise the statement error class.
+ */
+export function mysqlSourceErrorClass(err: unknown): string {
+  const e = err as { errno?: number; code?: string } | null;
+  if ([1045, 1044, 1698].includes(e?.errno ?? 0)) return 'auth';
+  if (['ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'ENETUNREACH', 'EAI_AGAIN'].includes(e?.code ?? '')) return 'network';
+  return mysqlErrorClass(err);
+}
+
 /** Datasets and fields named in the rewritten query that EXPLAIN leaves in SHOW WARNINGS (best effort). */
 export function referencedFromRewrite(text: string): { datasets: string[]; fields: string[] } {
   const datasets = new Set<string>();
@@ -141,8 +152,14 @@ export class MySqlConnector implements Connector {
       bigNumberStrings: true,
       multipleStatements: false,
       connectAttributes: { program_name: 'metadata-collector' },
+      connectTimeout: config.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS,
     });
-    this.timeoutMs = config.statementTimeoutMs ?? 60_000;
+    this.timeoutMs = config.statementTimeoutMs ?? DEFAULT_STATEMENT_TIMEOUT_MS;
+  }
+
+  /** Every statement carries a client-side guard past the server's MAX_EXECUTION_TIME. */
+  private run(conn: mysql.PoolConnection, sql: string, timeoutMs: number, values: unknown[] = []) {
+    return conn.query({ sql, values, timeout: timeoutMs + CLIENT_TIMEOUT_GRACE_MS });
   }
 
   async close(): Promise<void> {
@@ -153,11 +170,12 @@ export class MySqlConnector implements Connector {
   private async prepare(conn: mysql.PoolConnection, timeoutMs: number): Promise<void> {
     const t = String(Math.max(1, Math.floor(timeoutMs)));
     try {
-      await conn.query(this.sessionSql.replace('%t', t));
-    } catch {
+      await this.run(conn, this.sessionSql.replace('%t', t), timeoutMs);
+    } catch (err) {
+      if (mysqlErrorClass(err) === 'timeout') throw err;
       // Older servers and forks lack some of these variables; keep what is portable.
       this.sessionSql = "SET SESSION time_zone = '+00:00'";
-      await conn.query(this.sessionSql);
+      await this.run(conn, this.sessionSql, timeoutMs);
     }
   }
 
@@ -166,7 +184,7 @@ export class MySqlConnector implements Connector {
     let broken = false;
     try {
       await this.prepare(conn, timeoutMs);
-      const [rows] = await conn.query({ sql, values, timeout: timeoutMs + 5_000 });
+      const [rows] = await this.run(conn, sql, timeoutMs, values);
       return rows as T[];
     } catch (err) {
       broken = mysqlErrorClass(err) === 'timeout';
@@ -181,7 +199,7 @@ export class MySqlConnector implements Connector {
     try {
       await this.query('SELECT 1 AS ok');
     } catch (err) {
-      return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: mysqlErrorClass(err) };
+      return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: mysqlSourceErrorClass(err) };
     }
     const grants = (await this.query('SHOW GRANTS').catch(() => [] as Row[])).map((r) => String(Object.values(r)[0] ?? ''));
     // SELECT (or ALL) on *.* or on a user schema; grants on system schemas do not count.
@@ -422,23 +440,24 @@ export class MySqlConnector implements Connector {
 
   async validateSql(sql: string, timeoutMs: number): Promise<SqlValidation> {
     const timeout = Math.min(Math.floor(timeoutMs), 60_000);
-    const conn = await this.pool.getConnection();
+    let conn: mysql.PoolConnection | undefined;
     let broken = false;
     try {
+      conn = await this.pool.getConnection();
       await this.prepare(conn, timeout);
-      await conn.query('START TRANSACTION READ ONLY');
+      await this.run(conn, 'START TRANSACTION READ ONLY', timeout);
       // multipleStatements is off, so a second statement is a syntax error; EXPLAIN never executes the query.
-      await conn.query({ sql: `EXPLAIN ${sql.trim().replace(/;\s*$/, '')}`, timeout: timeout + 5_000 });
-      const [warnings] = await conn.query('SHOW WARNINGS');
+      await this.run(conn, `EXPLAIN ${sql.trim().replace(/;\s*$/, '')}`, timeout);
+      const [warnings] = await this.run(conn, 'SHOW WARNINGS', timeout);
       const rewrite = (warnings as Row[]).filter((w) => Number(w['Code']) === 1003).map((w) => str(w['Message']) ?? '').join('\n');
       return { status: 'pass', referenced: referencedFromRewrite(rewrite) };
     } catch (err) {
       broken = mysqlErrorClass(err) === 'timeout';
       return { status: 'fail', errorClass: mysqlErrorClass(err), message: scrubLiterals(err instanceof Error ? err.message : String(err)), referenced: { datasets: [], fields: [] } };
     } finally {
-      if (broken) conn.destroy();
-      else {
-        await conn.query('ROLLBACK').catch(() => undefined);
+      if (broken) conn?.destroy();
+      else if (conn) {
+        await this.run(conn, 'ROLLBACK', timeout).catch(() => undefined);
         conn.release();
       }
     }

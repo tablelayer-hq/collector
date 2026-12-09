@@ -67,8 +67,9 @@ const field = (src: RawSource, table: string, name: string) => ds(src, table).fi
 describe('MongoDB connector (real engine)', () => {
   it('reports features', async () => {
     expect(await connector.test()).toEqual({ connected: true, features: { catalog: true, scan: true, usage: false, explain: false }, missingGrants: [] });
+    // A wrong password is a refused login (auth), not a missing privilege.
     const bad = new MongoDbConnector({ connectionString: base.replace('%s', 'root:wrong') });
-    expect(await bad.test()).toMatchObject({ connected: false, errorClass: 'permission' });
+    expect(await bad.test()).toMatchObject({ connected: false, errorClass: 'auth' });
     await bad.close();
     expect(connector.dialect).toBeNull();
     expect('validateSql' in connector).toBe(false);

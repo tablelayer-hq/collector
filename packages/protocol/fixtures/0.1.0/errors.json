@@ -1,0 +1,86 @@
+[
+  {
+    "code": "unauthorized",
+    "status": 401,
+    "body": {
+      "type": "https://docs.example.test/errors/unauthorized",
+      "title": "unauthorized",
+      "status": 401,
+      "detail": "fixture unauthorized",
+      "code": "unauthorized",
+      "requestId": "req_fixture"
+    }
+  },
+  {
+    "code": "signature_invalid",
+    "status": 401,
+    "body": {
+      "type": "https://docs.example.test/errors/signature_invalid",
+      "title": "signature invalid",
+      "status": 401,
+      "detail": "fixture signature invalid",
+      "code": "signature_invalid",
+      "requestId": "req_fixture"
+    }
+  },
+  {
+    "code": "policy_violation",
+    "status": 422,
+    "body": {
+      "type": "https://docs.example.test/errors/policy_violation",
+      "title": "policy violation",
+      "status": 422,
+      "detail": "fixture policy violation",
+      "code": "policy_violation",
+      "requestId": "req_fixture"
+    }
+  },
+  {
+    "code": "payload_too_large",
+    "status": 413,
+    "body": {
+      "type": "https://docs.example.test/errors/payload_too_large",
+      "title": "payload too large",
+      "status": 413,
+      "detail": "fixture payload too large",
+      "code": "payload_too_large",
+      "requestId": "req_fixture"
+    }
+  },
+  {
+    "code": "duplicate_ingest",
+    "status": 409,
+    "body": {
+      "type": "https://docs.example.test/errors/duplicate_ingest",
+      "title": "duplicate ingest",
+      "status": 409,
+      "detail": "fixture duplicate ingest",
+      "code": "duplicate_ingest",
+      "requestId": "req_fixture"
+    }
+  },
+  {
+    "code": "validation_failed",
+    "status": 400,
+    "body": {
+      "type": "https://docs.example.test/errors/validation_failed",
+      "title": "validation failed",
+      "status": 400,
+      "detail": "fixture validation failed",
+      "code": "validation_failed",
+      "requestId": "req_fixture"
+    }
+  },
+  {
+    "code": "collector_outdated",
+    "status": 426,
+    "body": {
+      "type": "https://docs.example.test/errors/collector_outdated",
+      "title": "collector outdated",
+      "status": 426,
+      "detail": "fixture collector outdated",
+      "code": "collector_outdated",
+      "requestId": "req_fixture"
+    }
+  }
+]

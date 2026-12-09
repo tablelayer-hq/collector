@@ -1,0 +1,1014 @@
+{
+  "kind": "databricks",
+  "source": {
+    "warehouseId": "wh1",
+    "auth": {
+      "type": "token",
+      "token": "replay-token"
+    },
+    "include": [
+      [
+        "main",
+        "shop"
+      ]
+    ]
+  },
+  "exchanges": [
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT current_user() AS u",
+      "status": 200,
+      "body": {
+        "statement_id": "st1",
+        "status": {
+          "state": "RUNNING"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st1",
+      "status": 200,
+      "body": {
+        "statement_id": "st1",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "u"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "collector@example.test"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT 1 FROM system.information_schema.tables LIMIT 1",
+      "status": 200,
+      "body": {
+        "statement_id": "st2",
+        "status": {
+          "state": "FAILED",
+          "error": {
+            "error_code": "BAD_REQUEST",
+            "message": "[TABLE_OR_VIEW_NOT_FOUND] unexpected: SELECT 1 FROM system.information_schema.tables LIMIT 1"
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT 1 FROM system.query.history LIMIT 1",
+      "status": 200,
+      "body": {
+        "statement_id": "st3",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "q"
+              },
+              {
+                "name": "n"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "SELECT sum(o.amount) FROM main.shop.orders o JOIN main.shop.customers c ON o.customer_id = c.customer_id",
+              "12"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT 1 FROM system.access.table_lineage LIMIT 1",
+      "status": 200,
+      "body": {
+        "statement_id": "st4",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "s"
+              },
+              {
+                "name": "t"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "main.shop.orders",
+              "main.shop.customers"
+            ],
+            [
+              "main.raw.x",
+              "main.shop.orders"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT catalog_name, schema_name, comment FROM system.information_schema.schemata WHERE schema_name <> 'information_schema' AND catalog_name IN ('main') ORDER BY 1, 2",
+      "status": 200,
+      "body": {
+        "statement_id": "st5",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "catalog_name"
+              },
+              {
+                "name": "schema_name"
+              },
+              {
+                "name": "comment"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "main",
+              "shop",
+              "Shop data"
+            ],
+            [
+              "main",
+              "scratch",
+              null
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT table_name, table_type, comment, last_altered FROM system.information_schema.tables WHERE table_catalog = 'main' AND table_schema = 'shop' ORDER BY table_name",
+      "status": 200,
+      "body": {
+        "statement_id": "st6",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "table_name"
+              },
+              {
+                "name": "table_type"
+              },
+              {
+                "name": "comment"
+              },
+              {
+                "name": "last_altered"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "customers",
+              "MANAGED",
+              "One row per customer",
+              "2026-12-01T10:00:00.000Z"
+            ],
+            [
+              "order_metrics",
+              "METRIC_VIEW",
+              null,
+              null
+            ]
+          ],
+          "next_chunk_internal_link": "/api/2.0/sql/statements/st6/result/chunks/1"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st6/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "orders",
+            "MANAGED",
+            null,
+            "2026-12-02T10:00:00.000Z"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT table_name, column_name, ordinal_position, full_data_type, is_nullable, comment FROM system.information_schema.columns WHERE table_catalog = 'main' AND table_schema = 'shop' ORDER BY table_name, ordinal_position",
+      "status": 200,
+      "body": {
+        "statement_id": "st7",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "table_name"
+              },
+              {
+                "name": "column_name"
+              },
+              {
+                "name": "ordinal_position"
+              },
+              {
+                "name": "full_data_type"
+              },
+              {
+                "name": "is_nullable"
+              },
+              {
+                "name": "comment"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "customers",
+              "customer_id",
+              "0",
+              "bigint",
+              "NO",
+              null
+            ],
+            [
+              "customers",
+              "segment",
+              "1",
+              "string",
+              "YES",
+              null
+            ]
+          ],
+          "next_chunk_internal_link": "/api/2.0/sql/statements/st7/result/chunks/1"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st7/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "orders",
+            "order_id",
+            "0",
+            "bigint",
+            "NO",
+            null
+          ],
+          [
+            "orders",
+            "customer_id",
+            "1",
+            "bigint",
+            "YES",
+            null
+          ],
+          [
+            "orders",
+            "amount",
+            "2",
+            "decimal(12,2)",
+            "YES",
+            null
+          ],
+          [
+            "orders",
+            "status",
+            "3",
+            "string",
+            "YES",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT tc.table_name, tc.constraint_name, tc.constraint_type, k.column_name, k.ordinal_position,\n              r.unique_constraint_catalog AS ref_catalog, r.unique_constraint_schema AS ref_schema, r.unique_constraint_name AS ref_constraint\n       FROM system.information_schema.table_constraints tc\n       JOIN system.information_schema.key_column_usage k ON k.constraint_catalog = tc.constraint_catalog AND k.constraint_schema = tc.constraint_schema AND k.constraint_name = tc.constraint_name\n       LEFT JOIN system.information_schema.referential_constraints r ON r.constraint_catalog = tc.constraint_catalog AND r.constraint_schema = tc.constraint_schema AND r.constraint_name = tc.constraint_name\n       WHERE tc.table_catalog = 'main' AND tc.table_schema = 'shop' AND tc.constraint_type IN ('PRIMARY KEY', 'UNIQUE', 'FOREIGN KEY')\n       ORDER BY tc.table_name, tc.constraint_name, k.ordinal_position",
+      "status": 200,
+      "body": {
+        "statement_id": "st8",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "table_name"
+              },
+              {
+                "name": "constraint_name"
+              },
+              {
+                "name": "constraint_type"
+              },
+              {
+                "name": "column_name"
+              },
+              {
+                "name": "ordinal_position"
+              },
+              {
+                "name": "ref_catalog"
+              },
+              {
+                "name": "ref_schema"
+              },
+              {
+                "name": "ref_constraint"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "customers",
+              "customers_pk",
+              "PRIMARY KEY",
+              "customer_id",
+              "0",
+              null,
+              null,
+              null
+            ],
+            [
+              "orders",
+              "orders_pk",
+              "PRIMARY KEY",
+              "order_id",
+              "0",
+              null,
+              null,
+              null
+            ]
+          ],
+          "next_chunk_internal_link": "/api/2.0/sql/statements/st8/result/chunks/1"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st8/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "orders",
+            "orders_customer_fk",
+            "FOREIGN KEY",
+            "customer_id",
+            "0",
+            "main",
+            "shop",
+            "customers_pk"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT constraint_catalog, constraint_schema, constraint_name, table_name, column_name FROM system.information_schema.key_column_usage\n         WHERE concat_ws('.', constraint_catalog, constraint_schema, constraint_name) IN ('main.shop.customers_pk') ORDER BY ordinal_position",
+      "status": 200,
+      "body": {
+        "statement_id": "st9",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "constraint_catalog"
+              },
+              {
+                "name": "constraint_schema"
+              },
+              {
+                "name": "constraint_name"
+              },
+              {
+                "name": "table_name"
+              },
+              {
+                "name": "column_name"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "main",
+              "shop",
+              "customers_pk",
+              "customers",
+              "customer_id"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT table_name, view_definition FROM system.information_schema.views WHERE table_catalog = 'main' AND table_schema = 'shop' AND table_name IN ('order_metrics')",
+      "status": 200,
+      "body": {
+        "statement_id": "st10",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "table_name"
+              },
+              {
+                "name": "view_definition"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "order_metrics",
+              "version: 0.1\nsource: main.shop.orders\nfilter: status <> 'cancelled'\njoins:\n  - name: customers\n    source: main.shop.customers\n    on: source.customer_id = customers.customer_id\nmeasures:\n  - name: Revenue\n    expr: SUM(amount)\n"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT count(*) AS n FROM `main`.`shop`.`customers`",
+      "status": 200,
+      "body": {
+        "statement_id": "st11",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "n"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "40"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT count(*) AS total, count_if(`customer_id` IS NULL) AS n0, approx_count_distinct(`customer_id`) AS d0, avg(length(cast(`customer_id` AS string))) AS l0, cast(min(`customer_id`) AS string) AS lo0, cast(max(`customer_id`) AS string) AS hi0, count_if(`segment` IS NULL) AS n1, approx_count_distinct(`segment`) AS d1, avg(length(cast(`segment` AS string))) AS l1, cast(min(`segment`) AS string) AS lo1, cast(max(`segment`) AS string) AS hi1 FROM `main`.`shop`.`customers`",
+      "status": 200,
+      "body": {
+        "statement_id": "st12",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "total"
+              },
+              {
+                "name": "n0"
+              },
+              {
+                "name": "d0"
+              },
+              {
+                "name": "l0"
+              },
+              {
+                "name": "lo0"
+              },
+              {
+                "name": "hi0"
+              },
+              {
+                "name": "n1"
+              },
+              {
+                "name": "d1"
+              },
+              {
+                "name": "l1"
+              },
+              {
+                "name": "lo1"
+              },
+              {
+                "name": "hi1"
+              },
+              {
+                "name": "n2"
+              },
+              {
+                "name": "d2"
+              },
+              {
+                "name": "l2"
+              },
+              {
+                "name": "lo2"
+              },
+              {
+                "name": "hi2"
+              },
+              {
+                "name": "n3"
+              },
+              {
+                "name": "d3"
+              },
+              {
+                "name": "l3"
+              },
+              {
+                "name": "lo3"
+              },
+              {
+                "name": "hi3"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "1000",
+              "0",
+              "1000",
+              "6",
+              "1",
+              "9999",
+              "10",
+              "900",
+              "3",
+              "1",
+              "40",
+              "0",
+              "800",
+              "5",
+              "1.00",
+              "99.00",
+              "0",
+              "3",
+              "7",
+              "cancelled",
+              "shipped"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT count(*) AS n FROM `main`.`shop`.`orders`",
+      "status": 200,
+      "body": {
+        "statement_id": "st13",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "n"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "250000"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT count(*) AS total, count_if(`order_id` IS NULL) AS n0, approx_count_distinct(`order_id`) AS d0, avg(length(cast(`order_id` AS string))) AS l0, cast(min(`order_id`) AS string) AS lo0, cast(max(`order_id`) AS string) AS hi0, count_if(`customer_id` IS NULL) AS n1, approx_count_distinct(`customer_id`) AS d1, avg(length(cast(`customer_id` AS string))) AS l1, cast(min(`customer_id`) AS string) AS lo1, cast(max(`customer_id`) AS string) AS hi1, count_if(`amount` IS NULL) AS n2, approx_count_distinct(`amount`) AS d2, avg(length(cast(`amount` AS string))) AS l2, cast(min(`amount`) AS string) AS lo2, cast(max(`amount`) AS string) AS hi2, count_if(`status` IS NULL) AS n3, approx_count_distinct(`status`) AS d3, avg(length(cast(`status` AS string))) AS l3, cast(min(`status`) AS string) AS lo3, cast(max(`status`) AS string) AS hi3 FROM (SELECT * FROM `main`.`shop`.`orders` TABLESAMPLE (100000 ROWS) REPEATABLE (42))",
+      "status": 200,
+      "body": {
+        "statement_id": "st14",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "total"
+              },
+              {
+                "name": "n0"
+              },
+              {
+                "name": "d0"
+              },
+              {
+                "name": "l0"
+              },
+              {
+                "name": "lo0"
+              },
+              {
+                "name": "hi0"
+              },
+              {
+                "name": "n1"
+              },
+              {
+                "name": "d1"
+              },
+              {
+                "name": "l1"
+              },
+              {
+                "name": "lo1"
+              },
+              {
+                "name": "hi1"
+              },
+              {
+                "name": "n2"
+              },
+              {
+                "name": "d2"
+              },
+              {
+                "name": "l2"
+              },
+              {
+                "name": "lo2"
+              },
+              {
+                "name": "hi2"
+              },
+              {
+                "name": "n3"
+              },
+              {
+                "name": "d3"
+              },
+              {
+                "name": "l3"
+              },
+              {
+                "name": "lo3"
+              },
+              {
+                "name": "hi3"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "1000",
+              "0",
+              "1000",
+              "6",
+              "1",
+              "9999",
+              "10",
+              "900",
+              "3",
+              "1",
+              "40",
+              "0",
+              "800",
+              "5",
+              "1.00",
+              "99.00",
+              "0",
+              "3",
+              "7",
+              "cancelled",
+              "shipped"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT cast(`status` AS string) AS v, count(*) AS n FROM (SELECT * FROM `main`.`shop`.`orders` TABLESAMPLE (100000 ROWS) REPEATABLE (42)) WHERE `status` IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "statement_id": "st15",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "v"
+              },
+              {
+                "name": "n"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "completed",
+              "700"
+            ],
+            [
+              "shipped",
+              "200"
+            ]
+          ],
+          "next_chunk_internal_link": "/api/2.0/sql/statements/st15/result/chunks/1"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st15/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT DISTINCT source_table_full_name AS s, target_table_full_name AS t FROM system.access.table_lineage\n       WHERE event_time >= current_timestamp() - INTERVAL 30 DAYS AND source_table_full_name IS NOT NULL AND target_table_full_name IS NOT NULL",
+      "status": 200,
+      "body": {
+        "statement_id": "st16",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "s"
+              },
+              {
+                "name": "t"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "main.shop.orders",
+              "main.shop.customers"
+            ],
+            [
+              "main.raw.x",
+              "main.shop.orders"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "SELECT statement_text AS q, count(*) AS n FROM system.query.history\n       WHERE start_time >= current_timestamp() - INTERVAL 30 DAYS AND statement_type = 'SELECT' AND execution_status = 'FINISHED'\n       GROUP BY 1 ORDER BY 2 DESC LIMIT 5000",
+      "status": 200,
+      "body": {
+        "statement_id": "st17",
+        "status": {
+          "state": "SUCCEEDED"
+        },
+        "manifest": {
+          "schema": {
+            "columns": [
+              {
+                "name": "q"
+              },
+              {
+                "name": "n"
+              }
+            ]
+          }
+        },
+        "result": {
+          "data_array": [
+            [
+              "SELECT sum(o.amount) FROM main.shop.orders o JOIN main.shop.customers c ON o.customer_id = c.customer_id",
+              "12"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st19/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "orders",
+            "MANAGED",
+            null,
+            "2026-12-02T10:00:00.000Z"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st20/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "orders",
+            "order_id",
+            "0",
+            "bigint",
+            "NO",
+            null
+          ],
+          [
+            "orders",
+            "customer_id",
+            "1",
+            "bigint",
+            "YES",
+            null
+          ],
+          [
+            "orders",
+            "amount",
+            "2",
+            "decimal(12,2)",
+            "YES",
+            null
+          ],
+          [
+            "orders",
+            "status",
+            "3",
+            "string",
+            "YES",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st21/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "orders",
+            "orders_customer_fk",
+            "FOREIGN KEY",
+            "customer_id",
+            "0",
+            "main",
+            "shop",
+            "customers_pk"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/2.0/sql/statements/st28/result/chunks/1",
+      "status": 200,
+      "body": {
+        "data_array": [
+          [
+            "cancelled",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "EXPLAIN EXTENDED SELECT sum(amount) FROM main.shop.orders",
+      "status": 200,
+      "body": {
+        "statement_id": "st31",
+        "status": {
+          "state": "FAILED",
+          "error": {
+            "error_code": "BAD_REQUEST",
+            "message": "[TABLE_OR_VIEW_NOT_FOUND] unexpected: EXPLAIN EXTENDED SELECT sum(amount) FROM main.shop.orders"
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/2.0/sql/statements",
+      "sql": "EXPLAIN EXTENDED SELECT unknown_column FROM replay_unknown_object",
+      "status": 200,
+      "body": {
+        "statement_id": "st32",
+        "status": {
+          "state": "FAILED",
+          "error": {
+            "error_code": "BAD_REQUEST",
+            "message": "[TABLE_OR_VIEW_NOT_FOUND] unexpected: EXPLAIN EXTENDED SELECT unknown_column FROM replay_unknown_o"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "method": "POST",
+  "path": "/v1/ingest/snapshots",
+  "timestamp": "2026-12-05T03:00:01.000Z",
+  "body": "{\"schema\":\"ctx.snapshot-manifest/1\",\"source\":\"warehouse\",\"sourceKind\":\"postgres\",\"takenAt\":\"2026-12-05T03:00:00.000Z\",\"collector\":{\"id\":\"col_fixture\",\"version\":\"0.1.0\"},\"policy\":{\"level\":\"L2\",\"profile\":\"catalog\",\"policyVersion\":1,\"localPolicyHash\":\"sha256:a7b9e8f8097736ee2337f4390ea6813652323b22fa4d80890f4b96de604b7dec\"},\"complete\":true,\"parts\":[{\"n\":0,\"namespaces\":[[\"shop\",\"core\"]],\"sha256\":\"266126b5a545e19c06550f2e13a51bf8531ef2c6f36bf99ade3a85fe17083e48\",\"bytes\":1115,\"encoding\":\"zstd\"}],\"contentHash\":\"sha256:0d6a0afbd4d4acb2ce87896c08dac9dcb2cfed939e954066a527e335a10f7d0f\",\"signature\":\"ed25519:/C49NbeQxdFYXY8wTraDVFOftYbHM6FtVKp2miOhV8t/a2QnuPJXkyzSBAjQmVb0m6Q86tHWL9h427zh6fzXAA==\"}",
+  "signature": "ed25519:NcT/ZxcYIWL0IncBoCJfkA1zyiz2aTSFapln5K44U186IpN36AC8QDbvpI8cNMEaouCKV8dB4+m+qxKdnk31Dg=="
+}

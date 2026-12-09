@@ -1,14 +1,14 @@
 import { MongoClient, type Collection, type Db, type Document } from 'mongodb';
 import type { RawField } from '@ctx/policy';
 import type { LogicalType } from '@ctx/protocol';
-import type { Connector, ExtractOptions, JoinEvidence, JoinEvidenceInput, RawDataset, RawSource, TestReport } from './types.ts';
+import { CLIENT_TIMEOUT_GRACE_MS, DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_STATEMENT_TIMEOUT_MS, type Connector, type ExtractOptions, type JoinEvidence, type JoinEvidenceInput, type RawDataset, type RawSource, type SourceTimeouts, type TestReport } from './types.ts';
 
 // MongoDB connector (namespace [database], collections as datasets). There is
 // no declared schema, so fields are inferred from a $sample of documents; the
 // sampled values stay in memory and reach the payload only through the
 // redactor. Top values and ranges are kept only in scan mode.
 
-export interface MongoDbConfig {
+export interface MongoDbConfig extends SourceTimeouts {
   connectionString: string;
   /** Documents sampled per collection to infer fields. */
   sampleDocuments?: number | undefined;
@@ -18,7 +18,6 @@ const SYSTEM_DATABASES = new Set(['admin', 'local', 'config']);
 const TOP_K = 51;
 const MAX_DEPTH = 3;
 const DISTINCT_CAP = 50_000; // per path, to bound memory on wide samples
-const MAX_TIME_MS = 60_000;
 
 type BsonKind = 'string' | 'int' | 'long' | 'double' | 'decimal' | 'bool' | 'date' | 'objectId' | 'uuid' | 'binData' | 'timestamp' | 'object' | 'array' | 'null' | 'other';
 
@@ -214,11 +213,18 @@ function selected(path: string[], options: ExtractOptions): boolean {
   return !options.include || options.include.length === 0 || options.include.some(starts);
 }
 
+/**
+ * Why a MongoDB call failed: `auth` for a refused login (code 18, AuthenticationFailed),
+ * `permission` for a missing privilege (13), `timeout` for an exceeded time limit or a
+ * server that stopped answering, `network` when the host cannot be reached.
+ */
 export function mongoErrorClass(err: unknown): string {
-  const e = err as { code?: number; codeName?: string; name?: string } | null;
-  if (e?.code === 18 || e?.code === 13 || /Unauthorized|AuthenticationFailed/.test(e?.codeName ?? '')) return 'permission';
+  const e = err as { code?: number; codeName?: string; name?: string; message?: string; cause?: unknown } | null;
+  const text = `${e?.message ?? ''} ${String((e?.cause as Error | undefined)?.message ?? '')}`;
+  if (e?.code === 18 || e?.codeName === 'AuthenticationFailed' || /Authentication failed/i.test(text)) return 'auth';
+  if (e?.code === 13 || e?.codeName === 'Unauthorized') return 'permission';
   if (e?.code === 50 || /Timeout/i.test(e?.name ?? '')) return 'timeout';
-  if (/MongoServerSelectionError|MongoNetworkError/.test(e?.name ?? '')) return 'network';
+  if (/MongoServerSelectionError|MongoNetworkError/.test(e?.name ?? '')) return /ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|EAI_AGAIN/.test(text) ? 'network' : /timed out|timeout/i.test(text) ? 'timeout' : 'network';
   return 'other';
 }
 
@@ -227,13 +233,20 @@ export class MongoDbConnector implements Connector {
   readonly dialect = null;
   private readonly client: MongoClient;
   private readonly sampleDocuments: number;
+  /** Server-side limit of each operation (maxTimeMS). */
+  private readonly timeoutMs: number;
   private connected: Promise<MongoClient> | null = null;
 
   constructor(config: MongoDbConfig) {
+    const connectMs = config.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
+    this.timeoutMs = config.statementTimeoutMs ?? DEFAULT_STATEMENT_TIMEOUT_MS;
     this.client = new MongoClient(config.connectionString, {
       appName: 'metadata-collector',
       readPreference: 'secondaryPreferred',
-      serverSelectionTimeoutMS: 15_000,
+      connectTimeoutMS: connectMs,
+      serverSelectionTimeoutMS: connectMs,
+      // The client-side guard: a socket with no answer past the server's limit fails the call.
+      socketTimeoutMS: this.timeoutMs + CLIENT_TIMEOUT_GRACE_MS,
       maxPoolSize: 2,
     });
     this.sampleDocuments = Math.min(Math.max(Math.floor(config.sampleDocuments ?? 1000), 10), 100_000);
@@ -314,9 +327,9 @@ export class MongoDbConnector implements Connector {
       const isView = info.type === 'view';
       const coll = db.collection(info.name);
       const indexes = isView ? [] : await coll.listIndexes().toArray().catch(() => [] as Document[]);
-      const rows = isView ? null : await coll.estimatedDocumentCount({ maxTimeMS: MAX_TIME_MS }).catch(() => null);
+      const rows = isView ? null : await coll.estimatedDocumentCount({ maxTimeMS: this.timeoutMs }).catch(() => null);
       const docs = await coll
-        .aggregate([{ $sample: { size: this.sampleDocuments } }], { maxTimeMS: MAX_TIME_MS, allowDiskUse: false, promoteValues: false, promoteLongs: false })
+        .aggregate([{ $sample: { size: this.sampleDocuments } }], { maxTimeMS: this.timeoutMs, allowDiskUse: false, promoteValues: false, promoteLongs: false })
         .toArray()
         .catch(() => null);
       const options_ = (info as { options?: Document }).options;
@@ -345,7 +358,7 @@ export class MongoDbConnector implements Connector {
   /** Insert time of the newest document, when _id is an ObjectId (only the timestamp is kept). */
   private async newestInsert(coll: Collection): Promise<string | null> {
     const doc = await coll
-      .find({}, { projection: { _id: 1 }, sort: { _id: -1 }, limit: 1, maxTimeMS: MAX_TIME_MS })
+      .find({}, { projection: { _id: 1 }, sort: { _id: -1 }, limit: 1, maxTimeMS: this.timeoutMs })
       .next()
       .catch(() => null);
     const id = doc?.['_id'] as { _bsontype?: string; getTimestamp?: () => Date } | undefined;
@@ -365,7 +378,7 @@ export class MongoDbConnector implements Connector {
     const rf = input.right.fields;
     const present = (fields: string[]) => Object.fromEntries(fields.map((f) => [f, { $exists: true, $ne: null }]));
     const keyOf = (fields: string[]) => (fields.length === 1 ? `$${fields[0]}` : Object.fromEntries(fields.map((f, i) => [`k${i}`, `$${f}`])));
-    const opts = { maxTimeMS: MAX_TIME_MS, allowDiskUse: true };
+    const opts = { maxTimeMS: this.timeoutMs, allowDiskUse: true };
     // Large collections: distinct keys from a document sample instead of a full pass.
     const leftRows = await left.estimatedDocumentCount().catch(() => 0);
     const docSample = Math.max(n * 10, 100_000);

@@ -1,0 +1,81 @@
+[
+  {
+    "source": "warehouse",
+    "namespace": [
+      "shop",
+      "core"
+    ],
+    "name": "orders",
+    "field": "net_amount",
+    "namespaceKey": "ns:warehouse/shop.core",
+    "datasetKey": "ds:warehouse/shop.core/orders",
+    "fieldKey": "fld:ds:warehouse/shop.core/orders#net_amount"
+  },
+  {
+    "source": "pg",
+    "namespace": [
+      "shop",
+      "public"
+    ],
+    "name": "sales.2025",
+    "field": "Amount EUR",
+    "namespaceKey": "ns:pg/shop.public",
+    "datasetKey": "ds:pg/shop.public/sales%2E2025",
+    "fieldKey": "fld:ds:pg/shop.public/sales%2E2025#Amount%20EUR"
+  },
+  {
+    "source": "stripe",
+    "namespace": [],
+    "name": "Charge",
+    "field": "amount_captured",
+    "namespaceKey": "ns:stripe/_",
+    "datasetKey": "ds:stripe/_/Charge",
+    "fieldKey": "fld:ds:stripe/_/Charge#amount_captured"
+  },
+  {
+    "source": "wh",
+    "namespace": [
+      "_"
+    ],
+    "name": "x",
+    "field": "y",
+    "namespaceKey": "ns:wh/%5F",
+    "datasetKey": "ds:wh/%5F/x",
+    "fieldKey": "fld:ds:wh/%5F/x#y"
+  },
+  {
+    "source": "wh",
+    "namespace": [
+      "_",
+      "a"
+    ],
+    "name": "_",
+    "field": "_",
+    "namespaceKey": "ns:wh/_.a",
+    "datasetKey": "ds:wh/_.a/_",
+    "fieldKey": "fld:ds:wh/_.a/_#_"
+  },
+  {
+    "source": "wh",
+    "namespace": [
+      "Mixed Case",
+      "ns#1"
+    ],
+    "name": "tab/le%",
+    "field": "col\tname",
+    "namespaceKey": "ns:wh/Mixed%20Case.ns%231",
+    "datasetKey": "ds:wh/Mixed%20Case.ns%231/tab%2Fle%25",
+    "fieldKey": "fld:ds:wh/Mixed%20Case.ns%231/tab%2Fle%25#col%09name"
+  },
+  {
+    "source": "wh",
+    "namespace": [
+      "données"
+    ],
+    "name": "Bestellungen",
+    "field": "größe",
+    "namespaceKey": "ns:wh/données",
+    "datasetKey": "ds:wh/données/Bestellungen",
+    "fieldKey": "fld:ds:wh/données/Bestellungen#größe"
+  }
+]

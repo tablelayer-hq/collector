@@ -1,0 +1,351 @@
+{
+  "encoding": "zstd",
+  "base64": "KLUv/WALDo0iAKbvhyUAcawD4BWpKbGMrCqqhRxVypQUZ/qPMDVzTA2CQFlYjKqqqooQeQB5AIUAlO57oMcuWiZPi4acC8eODKF8mG4v9LaApOyvV9UScAoKgIjnQlELlDNaBJZ++DF9+3Iq51J00jb9+iQl9BPt/OxEK6SmVMTz6y+DPgbo2yW909fl2xlu/HKikxdffzyGJFzoZGg2vD1K15ObD2Xo1EQ77Wcj13NPBUtXifGwJOGQimmPDkLaKQtPNVA2rU+zqvo2Yqrez1L47ZV2b2vGF3t2KjDWMFUm9BNdS5EXpMme2qb8JriUpbjzi2l/G91i+jZq52ex79WOTnIWPHENuYpPlrijeztPlYe3j5Pk+zqz8HaIqXwPddDXezWuc5Tx7QFyfnV0GF+VUzNcrF9OZS50c+IpHwaFiKcTJcdTRhXGYI+mESjlKKE8oy/nEo2xB4Y5GOaIXIKxdhBpkOaBQRwM4yhoWPPIRm8FxBPcpgxdM9BB5MEizYMZHBAENKthAB43GdYIt6I5WsAanQqKPEGxRjwjh7j5Te0TxrRDDCAUblpn04YDlVM1BO0Qg1B2k2uG0/hynDXx1TBNY5BGQVBY6eR+LmJNr8RTkpZWWqWE52p8VkkHWkrotJE+KP1Aljy05y5Q3GXd5KuibC+OZcqIxp0t++2nWFqO7jWtvI37pMTPTaq4U/pyFrqmzgSkzpaYMqZ5biH3w9NBD+cmhnLQCIDbqFGpUsoQjYgkKUkyHDACIjDIkJUdEsADJYehFGIGEcaIIZFIIBKMiAQiEkS06Y8GcXjt/yXkd6pFbcGIE+mbpWy+VZo0veUwbsK6tfx5u6S/OaXU78+uiLaoOgBnVS7gJGSEJob1ZTfHhbMYD79ZJfCTJVpKokhvP+G5XP+mA3knDEuXBSoGXquj6sqY3ijIGCPHRldjshd9iP0txkVfGXZBxjZKArpluJ4K2+w6CN3E9bKBSlhwf51KfytaVwmAER6zsQuhapLCLA8g7pEGvbmXefdEL2XvsV70dNNvWWLspcY27HqECpRLDVeQ60bKFUaASBMWdVQY2J0dCOtARmaRPTh87MSX/cImBrrUBZ+YQBiGCAkXcRA5jRZN3FPZltbZG9N4f8FgIv+0RstD2vloPAkbwC0G8oIHfWnnqQlGHZUqHzts5ydwbFUfx49jMvuFgEQu7Dl28kmmC808BBbGP6c8lMdOgM/z3SC1qOgH64Wfk0D1C9ywPDHIi8LgmIsBiJce5Ta2om8QWmBBQ/4MR05vgZDUpxAX8/AGtJ4rAsgsn2TGaVZnh8RrTmeUE/N8ogzWGgR/2vQLE0fV6qjsxDyW8Rsi5j1GzXynCjJBZE1+JIdcYyNzKcCRj8SIe/X8IyLNx4FwxXDd/4lmiC++ZC+cdR+iW+tkL5kuVsZuSlaVJ5CLWGwTD/p0zSFMpIDiNB4J56E6/pej7pG6kcNqrH3tVL7Mp6xiqAI=",
+  "decoded": {
+    "schema": "ctx.snapshot/1",
+    "source": "warehouse",
+    "part": 0,
+    "namespaces": [
+      {
+        "path": [
+          "shop",
+          "core"
+        ],
+        "comment": "Orders and customers."
+      }
+    ],
+    "datasets": [
+      {
+        "namespace": [
+          "shop",
+          "core"
+        ],
+        "name": "orders",
+        "kind": "table",
+        "rowCount": 1200,
+        "rowCountQuality": "exact",
+        "comment": "One row per order.",
+        "freshnessAt": "2026-12-01T00:00:00.000Z",
+        "keys": {
+          "primary": [
+            "order_id"
+          ],
+          "unique": [],
+          "foreign": [
+            {
+              "fields": [
+                "customer_id"
+              ],
+              "refNamespace": [
+                "shop",
+                "core"
+              ],
+              "ref": "customers",
+              "refFields": [
+                "customer_id"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "order_id",
+            "ordinal": 1,
+            "nativeType": "bigint",
+            "logicalType": "integer",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 1200,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L1"
+          },
+          {
+            "name": "customer_id",
+            "ordinal": 2,
+            "nativeType": "bigint",
+            "logicalType": "integer",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 300,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": {
+              "min": 1,
+              "max": 300
+            },
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L2"
+          },
+          {
+            "name": "status",
+            "ordinal": 3,
+            "nativeType": "text",
+            "logicalType": "string",
+            "nullable": false,
+            "comment": "Checkout state.",
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 3,
+              "avgLength": 8,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": [
+              {
+                "v": "completed",
+                "n": 1000
+              },
+              {
+                "v": "refunded",
+                "n": 150
+              },
+              {
+                "v": "pending",
+                "n": 50
+              }
+            ],
+            "samples": null,
+            "class": "none",
+            "disclosed": "L2"
+          },
+          {
+            "name": "net_amount",
+            "ordinal": 4,
+            "nativeType": "numeric(12,2)",
+            "logicalType": "number",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 900,
+              "avgLength": null,
+              "quality": "sampled"
+            },
+            "range": {
+              "min": 0.5,
+              "max": 980.25
+            },
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L2"
+          },
+          {
+            "name": "ordered_at",
+            "ordinal": 5,
+            "nativeType": "timestamptz",
+            "logicalType": "timestamp",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 1200,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": {
+              "min": "2025-01-01T00:00:00Z",
+              "max": "2026-11-30T23:59:00Z"
+            },
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L1"
+          }
+        ]
+      },
+      {
+        "namespace": [
+          "shop",
+          "core"
+        ],
+        "name": "customers",
+        "kind": "table",
+        "rowCount": 300,
+        "rowCountQuality": "estimated",
+        "comment": null,
+        "freshnessAt": null,
+        "keys": {
+          "primary": [
+            "customer_id"
+          ],
+          "unique": [
+            [
+              "email"
+            ]
+          ],
+          "foreign": []
+        },
+        "fields": [
+          {
+            "name": "customer_id",
+            "ordinal": 1,
+            "nativeType": "bigint",
+            "logicalType": "integer",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 300,
+              "avgLength": null,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L1"
+          },
+          {
+            "name": "email",
+            "ordinal": 2,
+            "nativeType": "text",
+            "logicalType": "string",
+            "nullable": false,
+            "comment": null,
+            "stats": {
+              "nullFraction": 0,
+              "distinctCount": 300,
+              "avgLength": 18,
+              "quality": "exact"
+            },
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "pii.direct",
+            "disclosed": "L1"
+          },
+          {
+            "name": "segment",
+            "ordinal": 3,
+            "nativeType": "text",
+            "logicalType": "string",
+            "nullable": true,
+            "comment": null,
+            "stats": null,
+            "range": null,
+            "topValues": null,
+            "samples": null,
+            "class": "none",
+            "disclosed": "L0"
+          }
+        ]
+      }
+    ],
+    "lineage": [
+      {
+        "from": {
+          "namespace": [
+            "shop",
+            "staging"
+          ],
+          "name": "stg_orders"
+        },
+        "to": {
+          "namespace": [
+            "shop",
+            "core"
+          ],
+          "name": "orders"
+        },
+        "via": "dbt",
+        "fields": [
+          {
+            "from": "amount",
+            "to": "net_amount",
+            "transform": "amount - tax"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "dataset": {
+          "namespace": [
+            "shop",
+            "core"
+          ],
+          "name": "orders"
+        },
+        "queries30d": 42,
+        "fieldsUsed": {
+          "net_amount": 30,
+          "status": 25
+        },
+        "joins": [
+          {
+            "with": {
+              "namespace": [
+                "shop",
+                "core"
+              ],
+              "name": "customers"
+            },
+            "on": [
+              [
+                "customer_id",
+                "customer_id"
+              ]
+            ],
+            "count": 12
+          }
+        ],
+        "aggregates": [
+          {
+            "fn": "sum",
+            "field": "net_amount",
+            "filterFields": [
+              "status"
+            ],
+            "count": 20
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "tool": "dbt",
+        "path": "models/orders.sql",
+        "name": "orders",
+        "sql": "select * from {{ ref(\"stg_orders\") }}",
+        "refs": [
+          {
+            "namespace": [
+              "shop",
+              "staging"
+            ],
+            "name": "stg_orders"
+          }
+        ],
+        "description": "Orders model.",
+        "joins": []
+      }
+    ],
+    "grants": [
+      {
+        "role": "analyst",
+        "dataset": {
+          "namespace": [
+            "shop",
+            "core"
+          ],
+          "name": "orders"
+        },
+        "privilege": "select"
+      }
+    ]
+  }
+}

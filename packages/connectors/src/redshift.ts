@@ -1,9 +1,10 @@
 import pg from 'pg';
 import { scrubLiterals, type RawField } from '@ctx/policy';
-import { errorClassOf, usageFromQueries } from './postgres.ts';
+import { errorClassOf, pgSourceErrorClass, pgTimeouts, usageFromQueries } from './postgres.ts';
 import {
   logicalTypeOf,
   type Connector,
+  type SourceTimeouts,
   type DatasetRef,
   type ExtractOptions,
   type JoinEvidence,
@@ -25,9 +26,8 @@ import type { LogicalType } from '@ctx/protocol';
 // Queries avoid array parameters and row constructors: the leader node and
 // compute nodes accept neither consistently.
 
-export interface RedshiftConfig {
+export interface RedshiftConfig extends SourceTimeouts {
   connectionString: string;
-  statementTimeoutMs?: number | undefined;
 }
 
 const SYSTEM_SCHEMAS = new Set(['pg_catalog', 'information_schema', 'pg_toast', 'pg_internal', 'pg_automv', 'pg_auto_copy', 'pg_mv', 'pg_s3', 'catalog_history']);
@@ -189,8 +189,9 @@ export class RedshiftConnector implements Connector {
   private allViews: boolean | null = null;
 
   constructor(config: RedshiftConfig) {
-    this.pool = new pg.Pool({ ...redshiftSslOptions(config.connectionString), max: 2, application_name: 'metadata-collector' });
-    this.timeoutMs = config.statementTimeoutMs ?? 60_000;
+    const { statementTimeoutMs, ...limits } = pgTimeouts(config);
+    this.pool = new pg.Pool({ ...redshiftSslOptions(config.connectionString), max: 2, application_name: 'metadata-collector', ...limits });
+    this.timeoutMs = statementTimeoutMs;
   }
 
   async close(): Promise<void> {
@@ -199,11 +200,16 @@ export class RedshiftConnector implements Connector {
 
   private async query<T extends pg.QueryResultRow>(text: string, values: unknown[] = []): Promise<T[]> {
     const client = await this.pool.connect();
+    let failed: Error | undefined;
     try {
       await client.query(`SET statement_timeout TO ${Math.floor(this.timeoutMs)}`);
       return (await client.query<T>({ text, values })).rows;
+    } catch (err) {
+      failed = err as Error;
+      throw err;
     } finally {
-      client.release();
+      // A connection that failed mid-call is dropped, never handed out again.
+      client.release(failed);
     }
   }
 
@@ -238,7 +244,7 @@ export class RedshiftConnector implements Connector {
     try {
       await this.database();
     } catch (err) {
-      return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: errorClassOf(err) };
+      return { connected: false, features: { catalog: false, scan: false, usage: false, explain: false }, missingGrants: [], errorClass: pgSourceErrorClass(err) };
     }
     const missing: string[] = [];
     const catalog = (await this.hasAllViews()) || (await this.works('SELECT 1 FROM svv_tables LIMIT 1'));
@@ -560,8 +566,10 @@ export class RedshiftConnector implements Connector {
   }
 
   async validateSql(sql: string, timeoutMs: number): Promise<SqlValidation> {
-    const client = await this.pool.connect();
+    let client: pg.PoolClient | undefined;
+    let failed: Error | undefined;
     try {
+      client = await this.pool.connect();
       await client.query('BEGIN READ ONLY');
       await client.query(`SET LOCAL statement_timeout TO ${Math.min(Math.floor(timeoutMs), 60_000)}`);
       // The extended protocol accepts exactly one statement (pg sends an empty values list over the
@@ -570,10 +578,13 @@ export class RedshiftConnector implements Connector {
       const res = await client.query<{ 'QUERY PLAN': string }>(explain);
       return { status: 'pass', referenced: referencedFromRedshiftPlan(res.rows.map((r) => r['QUERY PLAN']), sql) };
     } catch (err) {
+      failed = err as Error;
       return { status: 'fail', errorClass: errorClassOf(err), message: scrubLiterals(err instanceof Error ? err.message : String(err)), referenced: { datasets: [], fields: [] } };
     } finally {
-      await client.query('ROLLBACK').catch(() => undefined);
-      client.release();
+      if (client) {
+        await client.query('ROLLBACK').catch((err: Error) => (failed ??= err));
+        client.release(failed);
+      }
     }
   }
 }

@@ -80,8 +80,25 @@ export interface TestReport {
   connected: boolean;
   features: Record<'catalog' | 'scan' | 'usage' | 'explain', boolean>;
   missingGrants: string[];
+  /** Why the connection failed: `auth`, `timeout`, `permission`, `network` or `other`. */
   errorClass?: string;
 }
+
+/**
+ * Time limits of a source connection. A source that stops answering fails the call
+ * with error class `timeout` instead of holding the collector.
+ */
+export interface SourceTimeouts {
+  /** Opening a connection, including the login handshake. */
+  connectTimeoutMs?: number | undefined;
+  /** One statement or API request; server-side where the source supports it, with a client-side guard. */
+  statementTimeoutMs?: number | undefined;
+}
+
+export const DEFAULT_CONNECT_TIMEOUT_MS = 15_000;
+export const DEFAULT_STATEMENT_TIMEOUT_MS = 120_000;
+/** Extra time the client-side guard waits after the server-side statement timeout. */
+export const CLIENT_TIMEOUT_GRACE_MS = 5_000;
 
 export interface JoinEvidenceInput {
   left: { dataset: DatasetRef; fields: string[] };

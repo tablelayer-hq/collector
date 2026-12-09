@@ -1,0 +1,2644 @@
+{
+  "kind": "bigquery",
+  "source": {
+    "projectId": "acme-prod",
+    "auth": {
+      "type": "token",
+      "accessToken": "replay-token"
+    },
+    "include": [
+      [
+        "acme-prod",
+        "shop"
+      ]
+    ]
+  },
+  "exchanges": [
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/datasets?maxResults=1000",
+      "status": 200,
+      "body": {
+        "datasets": [
+          {
+            "datasetReference": {
+              "projectId": "acme-prod",
+              "datasetId": "shop"
+            },
+            "location": "EU"
+          }
+        ],
+        "nextPageToken": "n2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/datasets?maxResults=1000&pageToken=n2",
+      "status": 200,
+      "body": {
+        "datasets": [
+          {
+            "datasetReference": {
+              "projectId": "acme-prod",
+              "datasetId": "logs"
+            },
+            "location": "US"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT 1",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "totalBytesProcessed": "1024",
+        "jobReference": {
+          "projectId": "acme-prod",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": []
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT 1 AS x",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_1",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "x",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT 1 FROM `acme-prod`.`shop`.INFORMATION_SCHEMA.TABLES LIMIT 1",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_2",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "x",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT 1 FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.JOBS_BY_PROJECT WHERE creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR) LIMIT 1",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_3",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "x",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT table_schema, table_name, table_type FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.TABLES WHERE table_schema IN ('shop') ORDER BY table_schema, table_name",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_4",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "table_type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "BASE TABLE"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "BASE TABLE"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT table_schema, table_name, column_name, ordinal_position, is_nullable, data_type FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.COLUMNS WHERE table_schema IN ('shop') ORDER BY table_schema, table_name, ordinal_position",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_5",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "ordinal_position",
+              "type": "STRING"
+            },
+            {
+              "name": "is_nullable",
+              "type": "STRING"
+            },
+            {
+              "name": "data_type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "9",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "customer_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "NO"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "segment"
+              },
+              {
+                "v": "2"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "STRING"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT table_schema, table_name, column_name, field_path, data_type, description FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.COLUMN_FIELD_PATHS WHERE table_schema IN ('shop')",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_6",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "field_path",
+              "type": "STRING"
+            },
+            {
+              "name": "data_type",
+              "type": "STRING"
+            },
+            {
+              "name": "description",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "4",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "segment"
+              },
+              {
+                "v": "segment"
+              },
+              {
+                "v": "STRING"
+              },
+              {
+                "v": "Sales segment"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "STRUCT<city STRING, zip STRING>"
+              },
+              {
+                "v": null
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT table_schema, table_name, option_value FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.TABLE_OPTIONS WHERE table_schema IN ('shop') AND option_name = 'description'",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_7",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "option_value",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "\"One row per \\\"customer\\\"\""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_4?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_4",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "table_type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders_v"
+              },
+              {
+                "v": "VIEW"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_5?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_5",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "ordinal_position",
+              "type": "STRING"
+            },
+            {
+              "name": "is_nullable",
+              "type": "STRING"
+            },
+            {
+              "name": "data_type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "9",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "STRUCT<city STRING, zip STRING>"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "order_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "NO"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "customer_id"
+              },
+              {
+                "v": "2"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "amount"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "NUMERIC(12, 2)"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "status"
+              },
+              {
+                "v": "4"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "STRING"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "score"
+              },
+              {
+                "v": "5"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "FLOAT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders_v"
+              },
+              {
+                "v": "order_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_6?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_6",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "field_path",
+              "type": "STRING"
+            },
+            {
+              "name": "data_type",
+              "type": "STRING"
+            },
+            {
+              "name": "description",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "4",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "address.city"
+              },
+              {
+                "v": "STRING"
+              },
+              {
+                "v": "City"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "address.zip"
+              },
+              {
+                "v": "STRING"
+              },
+              {
+                "v": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/datasets/shop",
+      "status": 200,
+      "body": {
+        "datasetReference": {
+          "datasetId": "shop"
+        },
+        "location": "EU",
+        "description": "Shop data"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT k.table_name, k.constraint_name, tc.constraint_type, k.column_name, k.ordinal_position, k.position_in_unique_constraint\n         FROM `acme-prod`.`shop`.INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc JOIN `acme-prod`.`shop`.INFORMATION_SCHEMA.KEY_COLUMN_USAGE k ON k.constraint_name = tc.constraint_name AND k.table_name = tc.table_name\n         WHERE tc.constraint_type IN ('PRIMARY KEY', 'FOREIGN KEY') ORDER BY k.table_name, k.constraint_name, k.ordinal_position",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_8",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "constraint_name",
+              "type": "STRING"
+            },
+            {
+              "name": "constraint_type",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "ordinal_position",
+              "type": "STRING"
+            },
+            {
+              "name": "position_in_unique_constraint",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "customers"
+              },
+              {
+                "v": "customers.pk$"
+              },
+              {
+                "v": "PRIMARY KEY"
+              },
+              {
+                "v": "customer_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": null
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "orders"
+              },
+              {
+                "v": "orders.pk$"
+              },
+              {
+                "v": "PRIMARY KEY"
+              },
+              {
+                "v": "order_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": null
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT constraint_name, table_schema, table_name, column_name FROM `acme-prod`.`shop`.INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_9",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "constraint_name",
+              "type": "STRING"
+            },
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "2",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "customers.pk$"
+              },
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "customer_id"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "fk_customer"
+              },
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "customer_id"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_8?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_8",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "constraint_name",
+              "type": "STRING"
+            },
+            {
+              "name": "constraint_type",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "ordinal_position",
+              "type": "STRING"
+            },
+            {
+              "name": "position_in_unique_constraint",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "orders"
+              },
+              {
+                "v": "fk_customer"
+              },
+              {
+                "v": "FOREIGN KEY"
+              },
+              {
+                "v": "customer_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT table_id, row_count, last_modified_time, type FROM `acme-prod`.`shop`.__TABLES__",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_10",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_id",
+              "type": "STRING"
+            },
+            {
+              "name": "row_count",
+              "type": "STRING"
+            },
+            {
+              "name": "last_modified_time",
+              "type": "STRING"
+            },
+            {
+              "name": "type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "customers"
+              },
+              {
+                "v": "40"
+              },
+              {
+                "v": "1796119200000"
+              },
+              {
+                "v": "1"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "orders"
+              },
+              {
+                "v": "250000"
+              },
+              {
+                "v": "1796205600000"
+              },
+              {
+                "v": "1"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_10?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_10",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_id",
+              "type": "STRING"
+            },
+            {
+              "name": "row_count",
+              "type": "STRING"
+            },
+            {
+              "name": "last_modified_time",
+              "type": "STRING"
+            },
+            {
+              "name": "type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "orders_v"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "1796119200000"
+              },
+              {
+                "v": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT COUNT(*) AS total, COUNTIF(`customer_id` IS NULL) AS n0, APPROX_COUNT_DISTINCT(`customer_id`) AS d0, AVG(LENGTH(TO_JSON_STRING(`customer_id`))) AS l0, CAST(MIN(`customer_id`) AS STRING) AS lo0, CAST(MAX(`customer_id`) AS STRING) AS hi0, COUNTIF(`segment` IS NULL) AS n1, APPROX_COUNT_DISTINCT(`segment`) AS d1, AVG(LENGTH(`segment`)) AS l1, CAST(MIN(`segment`) AS STRING) AS lo1, CAST(MAX(`segment`) AS STRING) AS hi1, COUNTIF(`address` IS NULL) AS n2, NULL AS d2, AVG(LENGTH(TO_JSON_STRING(`address`))) AS l2, NULL AS lo2, NULL AS hi2 FROM `acme-prod`.`shop`.`customers`",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_11",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "total",
+              "type": "STRING"
+            },
+            {
+              "name": "n0",
+              "type": "STRING"
+            },
+            {
+              "name": "d0",
+              "type": "STRING"
+            },
+            {
+              "name": "l0",
+              "type": "STRING"
+            },
+            {
+              "name": "lo0",
+              "type": "STRING"
+            },
+            {
+              "name": "hi0",
+              "type": "STRING"
+            },
+            {
+              "name": "n1",
+              "type": "STRING"
+            },
+            {
+              "name": "d1",
+              "type": "STRING"
+            },
+            {
+              "name": "l1",
+              "type": "STRING"
+            },
+            {
+              "name": "lo1",
+              "type": "STRING"
+            },
+            {
+              "name": "hi1",
+              "type": "STRING"
+            },
+            {
+              "name": "n2",
+              "type": "STRING"
+            },
+            {
+              "name": "d2",
+              "type": "STRING"
+            },
+            {
+              "name": "l2",
+              "type": "STRING"
+            },
+            {
+              "name": "lo2",
+              "type": "STRING"
+            },
+            {
+              "name": "hi2",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "40"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "40"
+              },
+              {
+                "v": "2"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "40"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "6"
+              },
+              {
+                "v": "enterprise"
+              },
+              {
+                "v": "smb"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": null
+              },
+              {
+                "v": "30"
+              },
+              {
+                "v": null
+              },
+              {
+                "v": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT CAST(`customer_id` AS STRING) AS v, COUNT(*) AS n FROM `acme-prod`.`shop`.`customers` WHERE `customer_id` IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_12",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "completed"
+              },
+              {
+                "v": "700"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shipped"
+              },
+              {
+                "v": "200"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_12?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_12",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "100"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT CAST(`segment` AS STRING) AS v, COUNT(*) AS n FROM `acme-prod`.`shop`.`customers` WHERE `segment` IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_13",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "completed"
+              },
+              {
+                "v": "700"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shipped"
+              },
+              {
+                "v": "200"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_13?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_13",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "100"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT COUNT(*) AS total, COUNTIF(`order_id` IS NULL) AS n0, APPROX_COUNT_DISTINCT(`order_id`) AS d0, AVG(LENGTH(TO_JSON_STRING(`order_id`))) AS l0, CAST(MIN(`order_id`) AS STRING) AS lo0, CAST(MAX(`order_id`) AS STRING) AS hi0, COUNTIF(`customer_id` IS NULL) AS n1, APPROX_COUNT_DISTINCT(`customer_id`) AS d1, AVG(LENGTH(TO_JSON_STRING(`customer_id`))) AS l1, CAST(MIN(`customer_id`) AS STRING) AS lo1, CAST(MAX(`customer_id`) AS STRING) AS hi1, COUNTIF(`amount` IS NULL) AS n2, APPROX_COUNT_DISTINCT(`amount`) AS d2, AVG(LENGTH(TO_JSON_STRING(`amount`))) AS l2, CAST(MIN(`amount`) AS STRING) AS lo2, CAST(MAX(`amount`) AS STRING) AS hi2, COUNTIF(`status` IS NULL) AS n3, APPROX_COUNT_DISTINCT(`status`) AS d3, AVG(LENGTH(`status`)) AS l3, CAST(MIN(`status`) AS STRING) AS lo3, CAST(MAX(`status`) AS STRING) AS hi3, COUNTIF(`score` IS NULL) AS n4, APPROX_COUNT_DISTINCT(`score`) AS d4, AVG(LENGTH(TO_JSON_STRING(`score`))) AS l4, CAST(MIN(`score`) AS STRING) AS lo4, CAST(MAX(`score`) AS STRING) AS hi4 FROM (SELECT `order_id`, `customer_id`, `amount`, `status`, `score` FROM `acme-prod`.`shop`.`orders` TABLESAMPLE SYSTEM (48 PERCENT) LIMIT 100000)",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_14",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "total",
+              "type": "STRING"
+            },
+            {
+              "name": "n0",
+              "type": "STRING"
+            },
+            {
+              "name": "d0",
+              "type": "STRING"
+            },
+            {
+              "name": "l0",
+              "type": "STRING"
+            },
+            {
+              "name": "lo0",
+              "type": "STRING"
+            },
+            {
+              "name": "hi0",
+              "type": "STRING"
+            },
+            {
+              "name": "n1",
+              "type": "STRING"
+            },
+            {
+              "name": "d1",
+              "type": "STRING"
+            },
+            {
+              "name": "l1",
+              "type": "STRING"
+            },
+            {
+              "name": "lo1",
+              "type": "STRING"
+            },
+            {
+              "name": "hi1",
+              "type": "STRING"
+            },
+            {
+              "name": "n2",
+              "type": "STRING"
+            },
+            {
+              "name": "d2",
+              "type": "STRING"
+            },
+            {
+              "name": "l2",
+              "type": "STRING"
+            },
+            {
+              "name": "lo2",
+              "type": "STRING"
+            },
+            {
+              "name": "hi2",
+              "type": "STRING"
+            },
+            {
+              "name": "n3",
+              "type": "STRING"
+            },
+            {
+              "name": "d3",
+              "type": "STRING"
+            },
+            {
+              "name": "l3",
+              "type": "STRING"
+            },
+            {
+              "name": "lo3",
+              "type": "STRING"
+            },
+            {
+              "name": "hi3",
+              "type": "STRING"
+            },
+            {
+              "name": "n4",
+              "type": "STRING"
+            },
+            {
+              "name": "d4",
+              "type": "STRING"
+            },
+            {
+              "name": "l4",
+              "type": "STRING"
+            },
+            {
+              "name": "lo4",
+              "type": "STRING"
+            },
+            {
+              "name": "hi4",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "1000"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "1000"
+              },
+              {
+                "v": "6"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "9999"
+              },
+              {
+                "v": "10"
+              },
+              {
+                "v": "900"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "40"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "800"
+              },
+              {
+                "v": "5"
+              },
+              {
+                "v": "1.00"
+              },
+              {
+                "v": "99.00"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "7"
+              },
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "shipped"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "1000"
+              },
+              {
+                "v": "4"
+              },
+              {
+                "v": "0.1"
+              },
+              {
+                "v": "0.9"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT CAST(`status` AS STRING) AS v, COUNT(*) AS n FROM (SELECT `order_id`, `customer_id`, `amount`, `status`, `score` FROM `acme-prod`.`shop`.`orders` TABLESAMPLE SYSTEM (48 PERCENT) LIMIT 100000) WHERE `status` IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 51",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_15",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "completed"
+              },
+              {
+                "v": "700"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shipped"
+              },
+              {
+                "v": "200"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_15?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_15",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "100"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT DISTINCT rt.dataset_id AS sd, rt.table_id AS st, j.destination_table.dataset_id AS td, j.destination_table.table_id AS tt\n         FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.JOBS_BY_PROJECT j, UNNEST(j.referenced_tables) rt\n         WHERE j.creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) AND j.job_type = 'QUERY' AND j.state = 'DONE' AND j.error_result IS NULL\n      AND j.statement_type IN ('INSERT', 'MERGE', 'UPDATE', 'CREATE_TABLE_AS_SELECT')\n      AND NOT EXISTS (SELECT 1 FROM UNNEST(j.labels) l WHERE l.key = 'source' AND l.value = 'metadata-collector') AND rt.project_id = 'acme-prod' AND j.destination_table.project_id = 'acme-prod'",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_16",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "sd",
+              "type": "STRING"
+            },
+            {
+              "name": "st",
+              "type": "STRING"
+            },
+            {
+              "name": "td",
+              "type": "STRING"
+            },
+            {
+              "name": "tt",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "2",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "raw"
+              },
+              {
+                "v": "x"
+              },
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT rt.dataset_id AS d, rt.table_id AS t, COUNT(*) AS n FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.JOBS_BY_PROJECT j, UNNEST(j.referenced_tables) rt\n         WHERE j.creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) AND j.job_type = 'QUERY' AND j.state = 'DONE' AND j.error_result IS NULL\n      AND j.statement_type IN ('SELECT')\n      AND NOT EXISTS (SELECT 1 FROM UNNEST(j.labels) l WHERE l.key = 'source' AND l.value = 'metadata-collector') AND rt.project_id = 'acme-prod' GROUP BY 1, 2",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_17",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "d",
+              "type": "STRING"
+            },
+            {
+              "name": "t",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "20"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "5"
+              }
+            ]
+          }
+        ],
+        "pageToken": "p2"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_17?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_17",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "d",
+              "type": "STRING"
+            },
+            {
+              "name": "t",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "logs"
+              },
+              {
+                "v": "hits"
+              },
+              {
+                "v": "9"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT j.query AS q, COUNT(*) AS n FROM `acme-prod`.`region-eu`.INFORMATION_SCHEMA.JOBS_BY_PROJECT j WHERE j.creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) AND j.job_type = 'QUERY' AND j.state = 'DONE' AND j.error_result IS NULL\n      AND j.statement_type IN ('SELECT')\n      AND NOT EXISTS (SELECT 1 FROM UNNEST(j.labels) l WHERE l.key = 'source' AND l.value = 'metadata-collector') GROUP BY 1 ORDER BY 2 DESC LIMIT 5000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_18",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "q",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "1",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "SELECT SUM(o.amount) FROM `acme-prod.shop.orders` o JOIN `acme-prod`.shop.customers c ON o.customer_id = c.customer_id WHERE o.status = 'secret-literal'"
+              },
+              {
+                "v": "12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_19?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_19",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "table_type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders_v"
+              },
+              {
+                "v": "VIEW"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_20?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_20",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "ordinal_position",
+              "type": "STRING"
+            },
+            {
+              "name": "is_nullable",
+              "type": "STRING"
+            },
+            {
+              "name": "data_type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "9",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "STRUCT<city STRING, zip STRING>"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "order_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "NO"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "customer_id"
+              },
+              {
+                "v": "2"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "amount"
+              },
+              {
+                "v": "3"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "NUMERIC(12, 2)"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "status"
+              },
+              {
+                "v": "4"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "STRING"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders"
+              },
+              {
+                "v": "score"
+              },
+              {
+                "v": "5"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "FLOAT64"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "orders_v"
+              },
+              {
+                "v": "order_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "YES"
+              },
+              {
+                "v": "INT64"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_21?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_21",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_schema",
+              "type": "STRING"
+            },
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "field_path",
+              "type": "STRING"
+            },
+            {
+              "name": "data_type",
+              "type": "STRING"
+            },
+            {
+              "name": "description",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "4",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "address.city"
+              },
+              {
+                "v": "STRING"
+              },
+              {
+                "v": "City"
+              }
+            ]
+          },
+          {
+            "f": [
+              {
+                "v": "shop"
+              },
+              {
+                "v": "customers"
+              },
+              {
+                "v": "address"
+              },
+              {
+                "v": "address.zip"
+              },
+              {
+                "v": "STRING"
+              },
+              {
+                "v": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_23?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_23",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_name",
+              "type": "STRING"
+            },
+            {
+              "name": "constraint_name",
+              "type": "STRING"
+            },
+            {
+              "name": "constraint_type",
+              "type": "STRING"
+            },
+            {
+              "name": "column_name",
+              "type": "STRING"
+            },
+            {
+              "name": "ordinal_position",
+              "type": "STRING"
+            },
+            {
+              "name": "position_in_unique_constraint",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "orders"
+              },
+              {
+                "v": "fk_customer"
+              },
+              {
+                "v": "FOREIGN KEY"
+              },
+              {
+                "v": "customer_id"
+              },
+              {
+                "v": "1"
+              },
+              {
+                "v": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_25?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_25",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "table_id",
+              "type": "STRING"
+            },
+            {
+              "name": "row_count",
+              "type": "STRING"
+            },
+            {
+              "name": "last_modified_time",
+              "type": "STRING"
+            },
+            {
+              "name": "type",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "orders_v"
+              },
+              {
+                "v": "0"
+              },
+              {
+                "v": "1796119200000"
+              },
+              {
+                "v": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_27?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_27",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "100"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_28?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_28",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "100"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_30?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_30",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "v",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "INTEGER"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "cancelled"
+              },
+              {
+                "v": "100"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bigquery/v2/projects/acme-prod/queries/job_32?formatOptions.useInt64Timestamp=true&location=EU&maxResults=10000&pageToken=p2&timeoutMs=10000",
+      "status": 200,
+      "body": {
+        "kind": "bigquery#queryResponse",
+        "jobComplete": true,
+        "jobReference": {
+          "projectId": "acme-prod",
+          "jobId": "job_32",
+          "location": "EU"
+        },
+        "schema": {
+          "fields": [
+            {
+              "name": "d",
+              "type": "STRING"
+            },
+            {
+              "name": "t",
+              "type": "STRING"
+            },
+            {
+              "name": "n",
+              "type": "STRING"
+            }
+          ]
+        },
+        "totalRows": "3",
+        "rows": [
+          {
+            "f": [
+              {
+                "v": "logs"
+              },
+              {
+                "v": "hits"
+              },
+              {
+                "v": "9"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT SUM(amount) FROM `acme-prod.shop.orders`",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "message": "Not found: unexpected SELECT SUM(amount) FROM `acme-prod.shop.orders`",
+          "status": "INVALID_ARGUMENT",
+          "errors": [
+            {
+              "reason": "notFound",
+              "message": "Not found: unexpected SELECT SUM(amount) FROM `acme-prod.shop.orders`"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/bigquery/v2/projects/acme-prod/queries",
+      "sql": "SELECT unknown_column FROM replay_unknown_object",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "message": "Not found: unexpected SELECT unknown_column FROM replay_unknown_object",
+          "status": "INVALID_ARGUMENT",
+          "errors": [
+            {
+              "reason": "notFound",
+              "message": "Not found: unexpected SELECT unknown_column FROM replay_unknown_object"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
