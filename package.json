@@ -15,7 +15,7 @@
     "public-deps:guard": "node scripts/public-deps-guard.ts"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "fast-check": "4.11.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
