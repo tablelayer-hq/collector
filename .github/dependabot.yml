@@ -1,5 +1,16 @@
+# Weekly update pull requests. npm covers the pnpm workspace (pnpm-lock.yaml): minor and
+# patch updates come grouped in one pull request, majors one by one. Security updates
+# (Dependabot alerts) are not grouped and are not held to the weekly schedule.
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    commit-message: { prefix: "chore(deps)", prefix-development: "chore(deps-dev)" }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

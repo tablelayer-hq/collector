@@ -1,0 +1,9 @@
+# Allowlist for OSV-Scanner (the osv job in .github/workflows/ci.yml): known
+# vulnerabilities accepted for now. High and critical findings fail CI unless listed
+# here. Every entry says why it does not apply or cannot be fixed yet, and expires
+# (effectiveUntil); once expired the finding fails the scan again.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# effectiveUntil = 2027-01-31
+# reason = "dev-only dependency of <tool>; not in the published package or image; fixed upstream in <version>"
