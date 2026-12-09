@@ -1,0 +1,31 @@
+# Checks on every pull request and on main: generated files, brand guard (secret
+# BRAND_FORBIDDEN adds words), public-deps guard, typecheck, tests (testcontainers
+# on the runner's Docker), and the container image build.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22.18, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - env: { BRAND_FORBIDDEN: "${{ secrets.BRAND_FORBIDDEN }}" }
+        run: pnpm check
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with: { context: ., file: deploy/images/collector.Dockerfile, push: false, cache-from: type=gha, cache-to: "type=gha,mode=max" }

@@ -1,0 +1,34 @@
+{
+  "productName": "Context Dev",
+  "cli": "ctxdev",
+  "envPrefix": "CTXDEV",
+  "dotDir": ".ctxdev",
+  "apiKeyPrefix": "cxk",
+  "collectorTokenPrefix": "cxc",
+  "npmScope": "ctx-dev-unpublished",
+  "pypiName": "ctxdev",
+  "org": "ctx-dev-unpublished",
+  "imageRegistry": "ghcr.io",
+  "domain": "localhost",
+  "mcpServerName": "Context Dev",
+  "frozen": false,
+  "aliases": {},
+  "forbiddenSha256": [
+    {
+      "length": 5,
+      "sha256": "2214150dab02e98a3f8b674f617d2a1eea1f12b3f86e86af2d64bdc9be08f7ec"
+    },
+    {
+      "length": 10,
+      "sha256": "36e55e325e98c6975ba435b37fc016a3cbc9955367a7e933212dc935b480d38d"
+    },
+    {
+      "length": 6,
+      "sha256": "9999095f216854025150c151018c606abcefe3569e3d8a059a7ebc77269c54a0"
+    },
+    {
+      "length": 7,
+      "sha256": "7992e2555a1a1cde687ad2c205cf74644b25d45f6dcc9fc15080450027725180"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+import { readFile } from 'node:fs/promises';
+import { parse } from 'yaml';
+import { z } from 'zod';
+import { Policy } from '@ctx/protocol';
+
+// Collector configuration file. `${VAR}` placeholders are filled
+// from the environment so secrets never sit in the file.
+
+const NamespaceSel = z.union([z.string().transform((s) => s.split('.')), z.array(z.string())]);
+
+const SourceBase = z.object({
+  id: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,62}$/),
+  include: z.array(NamespaceSel).optional(),
+  exclude: z.array(NamespaceSel).optional(),
+  dbt: z
+    .object({ manifestPath: z.string().optional(), savedQueriesDir: z.string().optional() })
+    .refine((d) => d.manifestPath || d.savedQueriesDir, { message: 'set manifestPath, savedQueriesDir or both' })
+    .optional(),
+  // Semantic models whose measures and joins describe this source's tables.
+  lookml: z.object({ projectDir: z.string() }).optional(),
+  cube: z.object({ modelDir: z.string() }).optional(),
+  powerbi: z.object({ modelPath: z.string() }).optional(),
+  metricViews: z.object({ dir: z.string() }).optional(),
+});
+
+// API credentials; values come from `${VAR}` placeholders in the file.
+const ApiAuth = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('bearer'), token: z.string().min(1) }),
+  z.object({ type: z.literal('apiKey'), apiKey: z.string().min(1) }),
+  z.object({ type: z.literal('basic'), username: z.string().min(1), password: z.string() }),
+  // A technical OAuth client (SAP S/4HANA Cloud, Datasphere): the collector fetches its own tokens.
+  z.object({ type: z.literal('oauth2ClientCredentials'), clientId: z.string().min(1), clientSecret: z.string().min(1) }),
+  // A login that returns session cookies (SAP Business One Service Layer).
+  z.object({ type: z.literal('session'), username: z.string().min(1), password: z.string() }),
+  // OAuth: a current access token, or the customer's own OAuth app. With a client,
+  // `auth <source>` signs in through the browser once; the collector keeps the tokens
+  // in its state directory and refreshes them.
+  z
+    .object({
+      type: z.literal('oauth2'),
+      accessToken: z.string().min(1).optional(),
+      clientId: z.string().min(1).optional(),
+      clientSecret: z.string().min(1).optional(),
+      /** Local port the sign-in redirect comes back to: http://127.0.0.1:<port>/callback. */
+      redirectPort: z.number().int().min(1024).max(65535).default(8765),
+    })
+    .refine((a) => Boolean(a.accessToken) !== Boolean(a.clientId && a.clientSecret), { message: 'set accessToken, or clientId and clientSecret' }),
+  z.object({ type: z.literal('none') }),
+]);
+
+export const SourceConfig = z.discriminatedUnion('kind', [
+  SourceBase.extend({ kind: z.literal('postgres'), connection: z.string().min(1) }),
+  // Snowflake: live over the SQL API (key pair or programmatic access token), or a recorded fixture.
+  SourceBase.extend({
+    kind: z.literal('snowflake'),
+    recording: z.string().optional(),
+    account: z.string().optional(),
+    user: z.string().optional(),
+    warehouse: z.string().optional(),
+    role: z.string().optional(),
+    auth: z
+      .discriminatedUnion('type', [
+        z.object({ type: z.literal('keypair'), privateKey: z.string().optional(), privateKeyPath: z.string().optional(), passphrase: z.string().optional() }).refine((a) => Boolean(a.privateKey) !== Boolean(a.privateKeyPath), { message: 'set privateKey or privateKeyPath' }),
+        z.object({ type: z.literal('pat'), token: z.string().min(1) }),
+      ])
+      .optional(),
+    sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000),
+  }).refine((s) => Boolean(s.recording) || Boolean(s.account && s.user && s.warehouse && s.auth), { message: 'set recording, or account, user, warehouse and auth' }),
+  // BigQuery: live over the REST API (service account key or access token), or a recorded fixture.
+  SourceBase.extend({
+    kind: z.literal('bigquery'),
+    recording: z.string().optional(),
+    projectId: z.string().optional(),
+    location: z.string().optional(),
+    auth: z
+      .discriminatedUnion('type', [
+        z.object({ type: z.literal('serviceAccount'), credentials: z.string().optional(), credentialsPath: z.string().optional() }).refine((a) => Boolean(a.credentials) !== Boolean(a.credentialsPath), { message: 'set credentials or credentialsPath' }),
+        z.object({ type: z.literal('token'), accessToken: z.string().min(1) }),
+      ])
+      .optional(),
+    sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000),
+  }).refine((s) => Boolean(s.recording) || Boolean(s.projectId && s.auth), { message: 'set recording, or projectId and auth' }),
+  SourceBase.extend({ kind: z.literal('redshift'), connection: z.string().min(1) }),
+  SourceBase.extend({ kind: z.literal('mysql'), connection: z.string().min(1) }),
+  SourceBase.extend({ kind: z.literal('clickhouse'), url: z.string().url(), user: z.string().min(1), password: z.string(), sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000) }),
+  SourceBase.extend({ kind: z.literal('mongodb'), connection: z.string().min(1), sampleDocuments: z.number().int().min(10).max(10_000).default(1000) }),
+  SourceBase.extend({
+    kind: z.literal('databricks'),
+    host: z.string().url(),
+    warehouseId: z.string().min(1),
+    // A personal access token, or a service principal's OAuth client (machine to machine).
+    auth: z.discriminatedUnion('type', [
+      z.object({ type: z.literal('token'), token: z.string().min(1) }),
+      z.object({ type: z.literal('oauth'), clientId: z.string().min(1), clientSecret: z.string().min(1) }),
+    ]),
+    sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000),
+    // Certified metrics may be written back as metric views, only into this schema. Off when unset.
+    publish: z.object({ metricViews: z.object({ catalog: z.string().regex(/^[A-Za-z0-9_]+$/), schema: z.string().regex(/^[A-Za-z0-9_]+$/) }) }).optional(),
+  }),
+  SourceBase.extend({
+    kind: z.literal('api'),
+    connector: z.string().optional(),
+    spec: z.string().optional(),
+    // Another host for the same connector: a vendor sandbox, a proxy, or a local stand-in.
+    baseUrl: z.string().url().optional(),
+    config: z.record(z.string(), z.unknown()).default({}),
+    auth: ApiAuth,
+    streams: z.array(z.string()).optional(),
+    sampleRecords: z.number().int().min(1).max(1000).default(200),
+    allowPrivateHosts: z.boolean().default(false),
+  }).refine((s) => Boolean(s.connector) !== Boolean(s.spec), { message: 'set exactly one of connector or spec' }),
+]);
+export type SourceConfig = z.infer<typeof SourceConfig>;
+
+export const CollectorConfig = z.object({
+  server: z
+    .object({
+      url: z.string().url(),
+      token: z.string().optional(),
+      pinSpki: z.array(z.string()).default([]),
+    })
+    .optional(),
+  policy: Policy.default(Policy.parse({})),
+  sources: z.array(SourceConfig).min(1),
+  schedule: z.object({ snapshotEveryMinutes: z.number().int().min(5).default(1440) }).default({ snapshotEveryMinutes: 1440 }),
+  tasks: z.object({ concurrency: z.number().int().min(1).max(8).default(2) }).default({ concurrency: 2 }),
+});
+export type CollectorConfig = z.infer<typeof CollectorConfig>;
+
+export function interpolate(text: string, env: NodeJS.ProcessEnv): string {
+  return text.replace(/\$\{([A-Z0-9_]+)\}/g, (_, name: string) => {
+    const v = env[name];
+    if (v === undefined) throw new ConfigError(`environment variable ${name} is not set`);
+    return v;
+  });
+}
+
+export class ConfigError extends Error {}
+
+export async function loadConfig(path: string, env: NodeJS.ProcessEnv = process.env): Promise<CollectorConfig> {
+  const text = interpolate(await readFile(path, 'utf8'), env);
+  const parsed = CollectorConfig.safeParse(parse(text));
+  if (!parsed.success) throw new ConfigError(`invalid config ${path}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+  return parsed.data;
+}

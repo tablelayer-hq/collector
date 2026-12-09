@@ -1,0 +1,33 @@
+cubes:
+  - name: orders
+    sql_table: core.orders
+    description: Orders placed in the shop
+
+    joins:
+      - name: customers
+        relationship: many_to_one
+        sql: "{CUBE}.customer_id = {customers.customer_id}"
+
+    dimensions:
+      - name: order_id
+        sql: order_id
+        type: number
+        primary_key: true
+      - name: status
+        sql: "{CUBE}.status"
+        type: string
+
+    measures:
+      - name: completed_orders
+        title: Completed orders
+        description: Orders with status completed
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'completed'"
+      - name: net_sales
+        title: Net sales
+        description: Net order value for completed orders
+        type: sum
+        sql: net_amount
+        filters:
+          - sql: "{status} = 'completed'"

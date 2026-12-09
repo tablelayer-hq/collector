@@ -1,0 +1,3 @@
+relationship 0d8e2a8b-0000-4000-8000-000000000002
+	fromColumn: Payments.order_id
+	toColumn: Orders.order_id

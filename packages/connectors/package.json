@@ -1,0 +1,22 @@
+{
+  "name": "@ctx/connectors",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ctx/connector-specs": "workspace:*",
+    "@ctx/protocol": "workspace:*",
+    "@ctx/policy": "workspace:*",
+    "@ctx/connector-kit": "workspace:*",
+    "yaml": "2.9.1",
+    "pg": "8.23.1",
+    "mysql2": "3.24.6",
+    "mongodb": "7.8.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0"
+  }
+}

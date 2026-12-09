@@ -1,0 +1,21 @@
+cubes:
+  - name: customers
+    sql_table: core.customers
+
+    dimensions:
+      - name: customer_id
+        sql: customer_id
+        type: number
+        primary_key: true
+      - name: segment
+        sql: segment
+        type: string
+
+    measures:
+      - name: enterprise_customers
+        title: Enterprise customers
+        description: Customers in the enterprise segment
+        type: count_distinct
+        sql: customer_id
+        filters:
+          - sql: "{segment} = 'enterprise'"

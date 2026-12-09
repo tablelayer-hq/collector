@@ -1,0 +1,8 @@
+**/node_modules
+.repos
+.git
+.env*
+dist
+coverage
+.state
+payload

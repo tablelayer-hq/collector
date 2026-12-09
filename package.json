@@ -1,0 +1,25 @@
+{
+  "name": "ctx-collector-root",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/connector-kit/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "brand:guard": "node scripts/brand-guard.ts",
+    "check": "pnpm generate && pnpm brand:guard && pnpm public-deps:guard && pnpm typecheck && pnpm test",
+    "generate": "pnpm --dir packages/connector-kit logos",
+    "public-deps:guard": "node scripts/public-deps-guard.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fast-check": "4.11.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "@testcontainers/postgresql": "12.2.2",
+    "testcontainers": "12.2.2"
+  }
+}

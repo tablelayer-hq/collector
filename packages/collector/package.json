@@ -1,0 +1,23 @@
+{
+  "name": "@ctx/collector",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@ctx/brand": "workspace:*",
+    "@ctx/protocol": "workspace:*",
+    "@ctx/policy": "workspace:*",
+    "@ctx/connectors": "workspace:*",
+    "@ctx/connector-kit": "workspace:*",
+    "yaml": "2.9.1",
+    "commander": "15.1.0",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "collector": "./src/cli.ts"
+  }
+}

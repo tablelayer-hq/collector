@@ -1,0 +1,47 @@
+table Payments
+	lineageTag: 6b1f0c1e-0000-4000-8000-000000000001
+
+	/// Money collected across all payment methods
+	measure 'Collected amount' = SUM(Payments[amount])
+		formatString: $#,0.00
+
+	measure 'Card share' =
+			DIVIDE(
+				CALCULATE(SUM(Payments[amount]), Payments[method] = "card"),
+				SUM(Payments[amount])
+			)
+
+	/// Payments by distinct order
+	measure 'Paid orders' = DISTINCTCOUNT(Payments[order_id])
+
+	measure 'Running total' = CALCULATE(SUM(Payments[amount]), FILTER(ALL(Payments), Payments[paid_at] <= MAX(Payments[paid_at])))
+
+	column payment_id
+		dataType: int64
+		isKey
+		sourceColumn: payment_id
+
+	column order_id
+		dataType: int64
+		sourceColumn: order_id
+
+	column method
+		dataType: string
+		sourceColumn: method
+
+	column amount
+		dataType: decimal
+		sourceColumn: amount
+
+	column paid_at
+		dataType: dateTime
+		sourceColumn: paid_at
+
+	partition Payments = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("warehouse.internal", "shop"),
+				    core_payments = Source{[Schema="core",Item="payments"]}[Data]
+				in
+				    core_payments

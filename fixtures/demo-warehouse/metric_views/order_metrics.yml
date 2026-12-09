@@ -1,0 +1,26 @@
+version: 0.1
+comment: Order metrics for the finance team
+source: core.orders
+filter: status <> 'cancelled'
+
+joins:
+  - name: customers
+    source: core.customers
+    on: source.customer_id = customers.customer_id
+
+dimensions:
+  - name: Order month
+    expr: DATE_TRUNC('MONTH', ordered_at)
+  - name: Segment
+    expr: customers.segment
+
+measures:
+  - name: Gross revenue
+    expr: SUM(gross_amount)
+    comment: Gross order value of orders that were not cancelled
+  - name: Refunded orders
+    expr: COUNT(1) FILTER (WHERE status = 'refunded')
+  - name: Average order value
+    expr: MEASURE(`Gross revenue`) / COUNT(DISTINCT order_id)
+  - name: Enterprise revenue
+    expr: SUM(gross_amount) FILTER (WHERE customers.segment = 'enterprise')

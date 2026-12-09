@@ -1,0 +1,50 @@
+{
+  "metadata": { "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json", "project_name": "shop" },
+  "nodes": {
+    "model.shop.orders": {
+      "resource_type": "model",
+      "name": "orders",
+      "database": "shop",
+      "schema": "core",
+      "alias": "orders",
+      "original_file_path": "models/core/orders.sql",
+      "description": "One row per order, cleaned from staging",
+      "depends_on": { "nodes": ["source.shop.raw.stg_orders"] },
+      "columns": {
+        "order_id": { "name": "order_id", "description": "Order identifier" },
+        "net_amount": { "name": "net_amount", "description": "Gross minus discounts" },
+        "status": { "name": "status", "description": "Lifecycle status of the order" }
+      },
+      "raw_code": "select id as order_id, customer_ref as customer_id, state as status, amount as net_amount from {{ source('raw', 'stg_orders') }}"
+    }
+  },
+  "sources": {
+    "source.shop.raw.stg_orders": {
+      "resource_type": "source",
+      "name": "stg_orders",
+      "source_name": "raw",
+      "database": "shop",
+      "schema": "staging",
+      "identifier": "stg_orders",
+      "description": "Orders as loaded from the shop backend"
+    }
+  },
+  "semantic_models": {
+    "semantic_model.shop.orders": {
+      "name": "orders",
+      "node_relation": { "database": "shop", "schema_name": "core", "alias": "orders" },
+      "measures": [{ "name": "net_amount", "agg": "sum", "expr": "net_amount" }]
+    }
+  },
+  "metrics": {
+    "metric.shop.net_revenue": {
+      "name": "net_revenue",
+      "label": "Revenue",
+      "description": "Net order amount of completed orders.",
+      "type": "simple",
+      "type_params": { "measure": { "name": "net_amount", "filter": null } },
+      "filter": { "where_filters": [{ "where_sql_template": "{{ Dimension('order__status') }} = 'completed'" }] },
+      "original_file_path": "models/metrics/revenue.yml"
+    }
+  }
+}

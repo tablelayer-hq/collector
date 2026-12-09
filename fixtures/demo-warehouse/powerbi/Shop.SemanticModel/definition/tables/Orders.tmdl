@@ -1,0 +1,15 @@
+table Orders
+
+	column order_id
+		dataType: int64
+		isKey
+		sourceColumn: order_id
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("warehouse.internal", "shop"),
+				    core_orders = Source{[Schema="core",Item="orders"]}[Data]
+				in
+				    core_orders

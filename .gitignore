@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.generated.ts
+.env*
+!.env.example
+payload/
+.state/
+coverage/
