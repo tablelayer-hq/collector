@@ -1,3 +1,6 @@
+import { createServer, get } from 'node:http'
+import type { AddressInfo } from 'node:net'
+
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -8,6 +11,7 @@ import {
   authorizeUrl,
   createPkcePair,
   defineConnector,
+  egressLookup,
   exchangeCode,
   isBlockedAddress,
   needsRefresh,
@@ -174,6 +178,52 @@ describe('egress', () => {
     }
     expect(isBlockedAddress('8.8.8.8')).toBe(false)
     expect(isBlockedAddress('2606:4700::1111')).toBe(false)
+  })
+
+  it('blocks NAT64, site-local and other IPv6 spellings of private addresses', () => {
+    for (const ip of ['64:ff9b::7f00:1', '64:ff9b::127.0.0.1', '64:ff9b::808:808', '64:ff9b:1::a00:1', '0064:ff9b:0000:0000:0000:0000:0a00:0001', '::ffff:169.254.169.254', '::127.0.0.1', 'fec0::1', 'ff02::1', 'fe80::1%eth0', '0:0:0:0:0:0:0:1']) {
+      expect(isBlockedAddress(ip), ip).toBe(true)
+    }
+    for (const ip of ['2001:4860:4860::8888', '64:ff9c::1', '::ffff:8.8.8.8']) {
+      expect(isBlockedAddress(ip), ip).toBe(false)
+    }
+  })
+
+  it('pins sockets to vetted addresses with egressLookup', async () => {
+    const resolve = (host: string, all: boolean, policy: 'public-only' | 'any') =>
+      new Promise<unknown>((done, fail) => egressLookup(policy)(host, { all }, (error, address) => (error ? fail(error) : done(address))))
+    await expect(resolve('localhost', false, 'public-only')).rejects.toThrow(EgressError)
+    await expect(resolve('8.8.8.8', false, 'public-only')).resolves.toBe('8.8.8.8')
+    await expect(resolve('8.8.8.8', true, 'public-only')).resolves.toEqual([{ address: '8.8.8.8', family: 4 }])
+    await expect(resolve('localhost', false, 'any')).resolves.toMatch(/^(127\.0\.0\.1|::1)$/)
+
+    // The check runs when the socket connects, so a name cannot re-resolve past it.
+    const server = createServer((_req, res) => res.end('reached')).listen(0, '127.0.0.1')
+    await new Promise((done) => server.once('listening', done))
+    const port = (server.address() as AddressInfo).port
+    try {
+      const request = (policy: 'public-only' | 'any') =>
+        new Promise<string>((done, fail) => {
+          get({ host: 'localhost', port, family: 4, lookup: egressLookup(policy) }, (res) => {
+            let body = ''
+            res.on('data', (chunk) => (body += chunk))
+            res.on('end', () => done(body))
+          }).on('error', fail)
+        })
+      await expect(request('public-only')).rejects.toThrow(/private or reserved/)
+      await expect(request('any')).resolves.toBe('reached')
+
+      // A rebinding name: public for the check, loopback for the socket.
+      const answers = ['93.184.215.14', '127.0.0.1']
+      const rebinding = async () => [{ address: answers.shift() ?? '127.0.0.1', family: 4 }]
+      await expect(assertEgressAllowed('https://rebind.test/', 'public-only', rebinding)).resolves.toBeUndefined()
+      const pinned = new Promise<string>((done, fail) => {
+        get({ host: 'rebind.test', port, lookup: egressLookup('public-only', rebinding) }, () => done('reached')).on('error', fail)
+      })
+      await expect(pinned).rejects.toThrow(/private or reserved/)
+    } finally {
+      server.close()
+    }
   })
 
   it('allows only public HTTPS hosts under public-only', async () => {
