@@ -105,7 +105,7 @@ export function connectorFor(source: SourceConfig, credentials?: CredentialStore
     case 'redshift':
       return new RedshiftConnector({ connectionString: source.connection, ...limits });
     case 'mysql':
-      return new MySqlConnector({ connectionString: source.connection, ...limits });
+      return new MySqlConnector({ connectionString: source.connection, allowPublicKeyRetrieval: source.allowPublicKeyRetrieval, ...limits });
     case 'clickhouse':
       return new ClickHouseConnector({ url: source.url, user: source.user, password: source.password, sampleRows: source.sampleRows, statementTimeoutMs: limits.statementTimeoutMs });
     case 'mongodb':

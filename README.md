@@ -39,7 +39,7 @@ source the collector connects to, by host and port only (`kind: source`).
 | `bigquery` | REST API, service-account key or access token | INFORMATION_SCHEMA incl. nested field paths, table constraints | `TABLESAMPLE SYSTEM`, with a bytes-billed cap | INFORMATION_SCHEMA.JOBS_BY_PROJECT | dry run |
 | `databricks` | SQL Statement Execution API, OAuth M2M or token | Unity Catalog information_schema, declared keys, metric views | `TABLESAMPLE (n ROWS)` | system.access.table_lineage, system.query.history | `EXPLAIN EXTENDED` |
 | `redshift` | `pg` driver, SSL by default | svv_all_* views, declared keys, svv_table_info estimates | random sample (no TABLESAMPLE) | sys_query_history, falling back to stl_query | `EXPLAIN` in a read-only transaction |
-| `mysql` | `mysql2`, `?ssl=true` for verified TLS | information_schema, keys, column histograms | bounded sample | performance_schema statement digests | `EXPLAIN` in a read-only transaction |
+| `mysql` | `mysql2`, TLS when the server offers it; `?ssl=true` for verified TLS (below) | information_schema, keys, column histograms | bounded sample | performance_schema statement digests | `EXPLAIN` in a read-only transaction |
 | `clickhouse` | HTTP interface, `readonly` on every query | system.tables and columns, primary and sorting keys | bounded sample | system.query_log | `EXPLAIN SYNTAX` and `EXPLAIN PLAN` |
 | `mongodb` | `mongodb` driver | collections, fields and types inferred from a sample, unique indexes | value lists from the sample | – | – (no SQL) |
 
@@ -64,6 +64,28 @@ source with its class (`auth`, `permission`, `timeout`, `network` or `other`).
 Statement texts from query history stay in memory: only table, column and function
 names with counts are kept, never literals. `collector test` reports what each source
 can do with the grants it has and prints a script for the rest.
+
+**MySQL and TLS.** The connection URI's `ssl` parameter sets the encryption:
+`?ssl=true` requires TLS and verifies the server's certificate (use it in production);
+without it the connector uses TLS whenever the server offers it, without verifying the
+certificate, as MySQL's own clients do, and connects in plain only when the server has
+no TLS at all; `?ssl=false` never uses TLS. A login with `caching_sha2_password` (the
+MySQL 8 default) or `sha256_password` over a connection without TLS needs the server's
+RSA key, and fetching that key over plain TCP lets anyone on the path substitute their
+own and recover the password. The connector therefore refuses it (error class `auth`)
+unless the source sets `allowPublicKeyRetrieval: true`, which only this source option
+can do (the URI parameter is rejected):
+
+```yaml
+sources:
+  - id: shop
+    kind: mysql
+    connection: ${SHOP_MYSQL_URL}        # mysql://user:pass@host:3306/?ssl=true
+    allowPublicKeyRetrieval: false       # the default; true only for a server without TLS on a trusted network
+```
+
+`collector test` prints a warning when the connection is not encrypted, when TLS is
+not verified, or when the key is fetched without TLS.
 
 How each was tested: MySQL 8.4, ClickHouse 26.11 and MongoDB 8.3 against real
 servers in containers; Postgres against a real server; Redshift against Postgres with

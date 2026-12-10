@@ -11,6 +11,13 @@ import { CLIENT_TIMEOUT_GRACE_MS, DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_STATEMENT_
 
 export interface MySqlConfig extends SourceTimeouts {
   connectionString: string;
+  /**
+   * Lets the driver fetch the server's RSA key for `caching_sha2_password` or
+   * `sha256_password` when the connection has no TLS. Off by default: over plain TCP
+   * anyone on the path can substitute the key and recover the password. Set only from
+   * the source option of the same name, never from the URI.
+   */
+  allowPublicKeyRetrieval?: boolean | undefined;
 }
 
 type Row = Record<string, unknown>;
@@ -24,15 +31,39 @@ const qualified = (schema: string, table: string) => `${ident(schema)}.${ident(t
 const str = (v: unknown): string | null => (v === null || v === undefined ? null : Buffer.isBuffer(v) ? v.toString('utf8') : String(v));
 
 /**
- * mysql2 options from a mysql:// URI. `ssl=true` means TLS with certificate
- * verification; mysql2 wants an object there, so the flag is taken out of the URI.
+ * How the connection is encrypted, from the URI's `ssl` parameter:
+ *   `ssl=true`   TLS with certificate verification, required (refused without it);
+ *   (absent)     TLS whenever the server offers it, without verifying the certificate,
+ *                as MySQL's own clients do by default; plain only when the server has no TLS;
+ *   `ssl=false`  never TLS.
  */
-export function mysqlOptions(connectionString: string): { uri: string; ssl?: { rejectUnauthorized: boolean } } {
+export type MySqlTls = 'verify' | 'preferred' | 'off';
+
+export interface MySqlOptions {
+  uri: string;
+  tls: MySqlTls;
+  ssl?: { rejectUnauthorized: boolean };
+  allowPublicKeyRetrieval?: true;
+}
+
+/**
+ * mysql2 options from a mysql:// URI. The `ssl` flag is taken out of the URI (mysql2
+ * wants an object there). mysql2 would also read `allowPublicKeyRetrieval` from the
+ * URI, so it is refused there: it is set only through the source option.
+ */
+export function mysqlOptions(connectionString: string, opts: { allowPublicKeyRetrieval?: boolean | undefined } = {}): MySqlOptions {
   const url = new URL(connectionString);
+  for (const name of [...url.searchParams.keys()]) {
+    if (name.toLowerCase() === 'allowpublickeyretrieval') throw new Error('set allowPublicKeyRetrieval as a source option, not in the connection URI');
+  }
   const ssl = url.searchParams.get('ssl');
   url.searchParams.delete('ssl');
   const uri = url.toString();
-  return ssl === 'true' || ssl === '1' ? { uri, ssl: { rejectUnauthorized: true } } : { uri };
+  const keyRetrieval = opts.allowPublicKeyRetrieval ? { allowPublicKeyRetrieval: true as const } : {};
+  if (ssl === 'true' || ssl === '1') return { uri, tls: 'verify', ssl: { rejectUnauthorized: true }, ...keyRetrieval };
+  if (ssl === 'false' || ssl === '0') return { uri, tls: 'off', ...keyRetrieval };
+  if (ssl !== null) throw new Error(`ssl must be true or false in the connection URI, not ${JSON.stringify(ssl)}`);
+  return { uri, tls: 'preferred', ssl: { rejectUnauthorized: false }, ...keyRetrieval };
 }
 
 export function mysqlLogicalType(columnType: string): LogicalType {
@@ -96,6 +127,8 @@ export function mysqlErrorClass(err: unknown): NonNullable<SqlValidation['errorC
 export function mysqlSourceErrorClass(err: unknown): string {
   const e = err as { errno?: number; code?: string } | null;
   if ([1045, 1044, 1698].includes(e?.errno ?? 0)) return 'auth';
+  // The login needs the server's RSA key over a connection without TLS (allowPublicKeyRetrieval is off).
+  if (e?.code === 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED') return 'auth';
   if (['ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'ENETUNREACH', 'EAI_AGAIN'].includes(e?.code ?? '')) return 'network';
   return mysqlErrorClass(err);
 }
@@ -138,13 +171,18 @@ function normaliseDigest(text: string, schema: string | null): string {
 export class MySqlConnector implements Connector {
   readonly kind = 'mysql' as const;
   readonly dialect = 'mysql' as const;
-  private readonly pool: mysql.Pool;
+  private pool: mysql.Pool;
+  private readonly poolOptions: mysql.PoolOptions;
+  private readonly tls: MySqlTls;
+  /** Set once a preferred-TLS source turned out to have no TLS; later connections are plain. */
+  private plain: Promise<void> | null = null;
   private readonly timeoutMs: number;
   private sessionSql = "SET SESSION time_zone = '+00:00', MAX_EXECUTION_TIME = %t, information_schema_stats_expiry = 0";
 
   constructor(config: MySqlConfig) {
-    const opts = mysqlOptions(config.connectionString);
-    this.pool = mysql.createPool({
+    const { tls, ...opts } = mysqlOptions(config.connectionString, { allowPublicKeyRetrieval: config.allowPublicKeyRetrieval });
+    this.tls = tls;
+    this.poolOptions = {
       ...opts,
       connectionLimit: 2,
       dateStrings: true,
@@ -153,8 +191,40 @@ export class MySqlConnector implements Connector {
       multipleStatements: false,
       connectAttributes: { program_name: 'metadata-collector' },
       connectTimeout: config.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS,
-    });
+    };
+    this.pool = mysql.createPool(this.poolOptions);
     this.timeoutMs = config.statementTimeoutMs ?? DEFAULT_STATEMENT_TIMEOUT_MS;
+  }
+
+  /**
+   * A pooled connection. With preferred TLS, a server that has no TLS at all is
+   * connected to in plain once it says so (never on any other failure, so a TLS error
+   * is not turned into an unencrypted retry); test() reports it.
+   */
+  private async connection(): Promise<mysql.PoolConnection> {
+    try {
+      return await this.pool.getConnection();
+    } catch (err) {
+      if (this.tls !== 'preferred' || (err as { code?: string }).code !== 'HANDSHAKE_NO_SSL_SUPPORT') throw err;
+      this.plain ??= (async () => {
+        const old = this.pool;
+        const plain = { ...this.poolOptions };
+        delete plain.ssl;
+        this.pool = mysql.createPool(plain);
+        await old.end().catch(() => undefined);
+      })();
+      await this.plain;
+      return this.pool.getConnection();
+    }
+  }
+
+  /** What the connection's security rests on, for `collector test`. */
+  private transportWarnings(): string[] {
+    const warnings: string[] = [];
+    if (this.plain || this.tls === 'off') warnings.push('the connection is not encrypted (the server offers no TLS, or ssl=false)');
+    else if (this.tls === 'preferred') warnings.push('TLS without certificate verification; set ssl=true in the connection URI to verify the server');
+    if (this.poolOptions.allowPublicKeyRetrieval && (this.plain || this.tls === 'off')) warnings.push("allowPublicKeyRetrieval is on: the server's RSA key is fetched without TLS");
+    return warnings;
   }
 
   /** Every statement carries a client-side guard past the server's MAX_EXECUTION_TIME. */
@@ -180,7 +250,7 @@ export class MySqlConnector implements Connector {
   }
 
   private async query<T extends Row = Row>(sql: string, values: unknown[] = [], timeoutMs = this.timeoutMs): Promise<T[]> {
-    const conn = await this.pool.getConnection();
+    const conn = await this.connection();
     let broken = false;
     try {
       await this.prepare(conn, timeoutMs);
@@ -213,7 +283,8 @@ export class MySqlConnector implements Connector {
     const missing: string[] = [];
     if (!select) missing.push('SELECT on included schemas (scan mode, join evidence)');
     if (!usage) missing.push('SELECT on performance_schema.events_statements_summary_by_digest (usage)');
-    return { connected: true, features: { catalog: true, scan: select, usage, explain: true }, missingGrants: missing };
+    const warnings = this.transportWarnings();
+    return { connected: true, features: { catalog: true, scan: select, usage, explain: true }, missingGrants: missing, ...(warnings.length ? { warnings } : {}) };
   }
 
   grantsScript(mode: 'catalog' | 'scan'): string {
@@ -443,7 +514,7 @@ export class MySqlConnector implements Connector {
     let conn: mysql.PoolConnection | undefined;
     let broken = false;
     try {
-      conn = await this.pool.getConnection();
+      conn = await this.connection();
       await this.prepare(conn, timeout);
       await this.run(conn, 'START TRANSACTION READ ONLY', timeout);
       // multipleStatements is off, so a second statement is a syntax error; EXPLAIN never executes the query.

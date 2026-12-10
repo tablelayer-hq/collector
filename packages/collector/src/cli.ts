@@ -140,6 +140,7 @@ export function program(): Command {
           console.log(`${source.id} (${source.kind}): ${report.connected ? 'connected' : `failed (${report.errorClass})`}`);
           for (const [f, ok] of Object.entries(report.features)) console.log(`  ${ok ? '✓' : '✗'} ${f}`);
           for (const g of report.missingGrants) console.log(`  missing: ${g}`);
+          for (const w of report.warnings ?? []) console.log(`  warning: ${w}`);
           if (report.missingGrants.length) console.log(`  grants script:\n${connector.grantsScript('catalog').replace(/^/gm, '    ')}`);
         } finally {
           await connector.close();

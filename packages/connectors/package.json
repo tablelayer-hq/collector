@@ -13,8 +13,8 @@
     "@ctx/connector-kit": "workspace:*",
     "yaml": "2.9.1",
     "pg": "8.23.1",
-    "mysql2": "3.24.6",
-    "mongodb": "7.8.0"
+    "mysql2": "3.26.1",
+    "mongodb": "7.10.0"
   },
   "devDependencies": {
     "@types/pg": "^8.15.0"
