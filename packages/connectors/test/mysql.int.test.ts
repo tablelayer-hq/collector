@@ -34,6 +34,10 @@ CREATE VIEW shop.open_orders AS SELECT id, customer_id FROM shop.orders WHERE st
 CREATE TABLE other.misc (id INT PRIMARY KEY);
 `;
 
+// The fixture's own root connection: TLS (the server's generated certificate), since
+// mysql2 refuses to fetch the server's RSA key for caching_sha2_password over plain TCP.
+const adminConnection = () => mysql.createConnection({ uri: rootUrl, multipleStatements: true, ssl: { rejectUnauthorized: false } });
+
 beforeAll(async () => {
   container = await new LoopbackContainer('mysql:8.4', 'mysql')
     .withLoopbackPorts(3306)
@@ -44,7 +48,7 @@ beforeAll(async () => {
     .start();
   base = `mysql://%s@127.0.0.1:${container.getMappedPort(3306)}/`;
   rootUrl = base.replace('%s', 'root:rootpw');
-  const admin = await mysql.createConnection({ uri: rootUrl, multipleStatements: true });
+  const admin = await adminConnection();
   await admin.query(SEED);
   const customers = Array.from({ length: 40 }, (_, i) => [i + 1, `user${i + 1}@example.test`, i % 4 === 0 ? 'inactive' : 'active', i % 2, `2024-01-${String((i % 28) + 1).padStart(2, '0')} 10:00:00`]);
   await admin.query('INSERT INTO shop.customers VALUES ?', [customers]);
@@ -68,9 +72,18 @@ afterAll(async () => {
 const ds = (src: RawSource, name: string) => src.datasets.find((d) => d.name === name)!;
 
 describe('MySQL connector (real engine)', () => {
-  it('parses ssl=true out of the URI', () => {
-    expect(mysqlOptions('mysql://u:p@db.internal:3306/?ssl=true')).toEqual({ uri: 'mysql://u:p@db.internal:3306/', ssl: { rejectUnauthorized: true } });
-    expect(mysqlOptions('mysql://u:p@127.0.0.1:3306/shop')).toEqual({ uri: 'mysql://u:p@127.0.0.1:3306/shop' });
+  it('takes the TLS mode out of the URI: verified, preferred by default, or off', () => {
+    expect(mysqlOptions('mysql://u:p@db.internal:3306/?ssl=true')).toEqual({ uri: 'mysql://u:p@db.internal:3306/', tls: 'verify', ssl: { rejectUnauthorized: true } });
+    expect(mysqlOptions('mysql://u:p@127.0.0.1:3306/shop')).toEqual({ uri: 'mysql://u:p@127.0.0.1:3306/shop', tls: 'preferred', ssl: { rejectUnauthorized: false } });
+    expect(mysqlOptions('mysql://u:p@127.0.0.1:3306/shop?ssl=false')).toEqual({ uri: 'mysql://u:p@127.0.0.1:3306/shop', tls: 'off' });
+    expect(() => mysqlOptions('mysql://u:p@127.0.0.1:3306/?ssl=maybe')).toThrow(/ssl must be true or false/);
+  });
+
+  it('allows public-key retrieval only through the source option, never the URI', () => {
+    expect(mysqlOptions('mysql://u:p@127.0.0.1:3306/?ssl=false', { allowPublicKeyRetrieval: true })).toEqual({ uri: 'mysql://u:p@127.0.0.1:3306/', tls: 'off', allowPublicKeyRetrieval: true });
+    expect(mysqlOptions('mysql://u:p@127.0.0.1:3306/', { allowPublicKeyRetrieval: false })).not.toHaveProperty('allowPublicKeyRetrieval');
+    expect(() => mysqlOptions('mysql://u:p@127.0.0.1:3306/?allowPublicKeyRetrieval=true')).toThrow(/source option/);
+    expect(() => mysqlOptions('mysql://u:p@127.0.0.1:3306/?AllowPublicKeyRetrieval=true')).toThrow(/source option/);
   });
 
   it('reports features', async () => {
@@ -162,7 +175,7 @@ describe('MySQL connector (real engine)', () => {
 
   it('works with the catalog-mode grants script', async () => {
     const script = connector.grantsScript('catalog').replace(':password', "'collectorpw'").replaceAll(':schema', 'shop');
-    const admin = await mysql.createConnection({ uri: rootUrl, multipleStatements: true });
+    const admin = await adminConnection();
     await admin.query(script);
     await admin.end();
     const limited = new MySqlConnector({ connectionString: base.replace('%s', 'metadata_collector:collectorpw') });
@@ -180,5 +193,54 @@ describe('MySQL connector (real engine)', () => {
       await limited.close();
     }
     expect(connector.grantsScript('scan')).toContain('GRANT SELECT ON :schema.*');
+  });
+});
+
+describe('MySQL transport security (real engine)', () => {
+  // A user that never signed in, so caching_sha2_password has no cached hash and the
+  // login needs the full exchange (the password over TLS, or the server's RSA key).
+  const fresh = async (user: string) => {
+    const admin = await adminConnection();
+    await admin.query(`CREATE USER '${user}'@'%' IDENTIFIED WITH caching_sha2_password BY 'freshpw'; GRANT SELECT ON shop.* TO '${user}'@'%'`);
+    await admin.end();
+    return base.replace('%s', `${user}:freshpw`);
+  };
+  const connected = async (url: string, opts: { allowPublicKeyRetrieval?: boolean } = {}) => {
+    const c = new MySqlConnector({ connectionString: url, ...opts });
+    try {
+      return await c.test();
+    } finally {
+      await c.close();
+    }
+  };
+
+  it('uses TLS when the server offers it, so a full caching_sha2 login needs no key retrieval', async () => {
+    const report = await connected(await fresh('tls_user'));
+    expect(report.connected).toBe(true);
+    expect(report.warnings).toEqual(['TLS without certificate verification; set ssl=true in the connection URI to verify the server']);
+  });
+
+  it('refuses the login without TLS unless allowPublicKeyRetrieval is set, and says so when it is', async () => {
+    const refused = await connected(`${await fresh('plain_user')}?ssl=false`);
+    expect(refused).toMatchObject({ connected: false, errorClass: 'auth' });
+    const allowed = await connected(`${await fresh('plain_user2')}?ssl=false`, { allowPublicKeyRetrieval: true });
+    expect(allowed.connected).toBe(true);
+    expect(allowed.warnings).toEqual(['the connection is not encrypted (the server offers no TLS, or ssl=false)', "allowPublicKeyRetrieval is on: the server's RSA key is fetched without TLS"]);
+  });
+
+  it('falls back to plain only when the server has no TLS, and reports it', async () => {
+    const url = await fresh('notls_user');
+    const admin = await adminConnection();
+    // Stops offering TLS to new connections: a TLS reload that fails with NO ROLLBACK ON
+    // ERROR leaves the server without encryption (last test in the file: not restored).
+    await admin.query("SET GLOBAL ssl_cert = '/nonexistent/server-cert.pem'");
+    await admin.query('ALTER INSTANCE RELOAD TLS NO ROLLBACK ON ERROR').catch(() => undefined);
+    await admin.end();
+    // A fresh user over plain TCP still needs the RSA key, so this is refused as auth...
+    expect(await connected(url)).toMatchObject({ connected: false, errorClass: 'auth' });
+    // ...and with the option it signs in unencrypted, which test() reports.
+    const report = await connected(url, { allowPublicKeyRetrieval: true });
+    expect(report.connected).toBe(true);
+    expect(report.warnings).toContain('the connection is not encrypted (the server offers no TLS, or ssl=false)');
   });
 });

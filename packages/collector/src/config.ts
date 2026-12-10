@@ -105,7 +105,13 @@ export const SourceConfig = z.discriminatedUnion('kind', [
     baseUrl: ApiOrigin.optional(),
   }).refine((s) => Boolean(s.recording) || Boolean(s.projectId && s.auth), { message: 'set recording, or projectId and auth' }),
   SourceBase.extend({ kind: z.literal('redshift'), connection: z.string().min(1) }),
-  SourceBase.extend({ kind: z.literal('mysql'), connection: z.string().min(1) }),
+  SourceBase.extend({
+    kind: z.literal('mysql'),
+    connection: z.string().min(1),
+    // Fetch the server's RSA key for caching_sha2_password logins without TLS. Off by default: on a
+    // connection without TLS anyone on the path can swap the key and recover the password (README).
+    allowPublicKeyRetrieval: z.boolean().default(false),
+  }),
   SourceBase.extend({ kind: z.literal('clickhouse'), url: z.string().url(), user: z.string().min(1), password: z.string(), sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000) }),
   SourceBase.extend({ kind: z.literal('mongodb'), connection: z.string().min(1), sampleDocuments: z.number().int().min(10).max(10_000).default(1000) }),
   SourceBase.extend({
