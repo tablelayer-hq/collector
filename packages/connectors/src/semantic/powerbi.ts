@@ -16,6 +16,8 @@ export interface PowerBiConfig {
 interface PbiColumn {
   name: string;
   source: string;
+  /** A DAX calculated column: it has no warehouse column to read. */
+  calculated?: boolean;
 }
 interface PbiTable {
   name: string;
@@ -58,7 +60,7 @@ function fromTmsl(json: string, file: string): { tables: PbiTable[]; relationshi
       name: String(t['name']),
       file,
       physical: partitions.map((p) => physicalTableOf(joinLines(p.source?.expression))).find(Boolean) ?? null,
-      columns: ((t['columns'] as Array<Record<string, unknown>> | undefined) ?? []).map((c) => ({ name: String(c['name']), source: String(c['sourceColumn'] ?? c['name']) })),
+      columns: ((t['columns'] as Array<Record<string, unknown>> | undefined) ?? []).map((c) => ({ name: String(c['name']), source: String(c['sourceColumn'] ?? c['name']), calculated: c['type'] === 'calculated' || c['expression'] !== undefined })),
       measures: ((t['measures'] as Array<Record<string, unknown>> | undefined) ?? []).map((m) => ({ name: String(m['name']), expression: joinLines(m['expression']), description: typeof m['description'] === 'string' ? m['description'] : null })),
     };
   });
@@ -114,11 +116,12 @@ export function parseTmdl(text: string): TmdlNode[] {
   const stack: Array<{ node: TmdlNode; indent: number }> = [];
   let doc: string[] = [];
   let i = 0;
-  // A multi-line value: deeper lines (or a ``` fence) after `x =`.
-  const block = (minIndent: number): string => {
+  // A multi-line value: deeper lines, or a ``` fence, after `x =`. The fence
+  // opens either on its own line or at the end of the `x =` line (`opened`).
+  const block = (minIndent: number, opened = false): string => {
     const out: string[] = [];
-    if (lines[i]?.trim() === '```') {
-      i++;
+    if (opened || lines[i]?.trim() === '```') {
+      if (!opened) i++;
       while (i < lines.length && lines[i]!.trim() !== '```') out.push(lines[i++]!);
       i++;
       return out.join('\n').trim();
@@ -144,10 +147,7 @@ export function parseTmdl(text: string): TmdlNode[] {
       const [name, rest] = readName(kw[2]!.trim());
       const eq = /^\s*=\s*(.*)$/.exec(rest);
       let value = eq ? eq[1]!.trim() : null;
-      if (eq && (value === '' || value === '```')) {
-        if (value === '```') i--;
-        value = block(indent + 2);
-      }
+      if (eq && (value === '' || value === '```')) value = block(indent + 2, value === '```');
       const node: TmdlNode = { kind: kw[1]!, name, value, props: {}, children: [], description: doc.length ? doc.join(' ') : null };
       doc = [];
       (parent ? parent.children : roots).push(node);
@@ -158,10 +158,7 @@ export function parseTmdl(text: string): TmdlNode[] {
     const prop = /^(\w+)\s*([:=])\s*(.*)$/.exec(t);
     if (prop && parent) {
       let v = prop[3]!.trim();
-      if (prop[2] === '=' && (v === '' || v === '```')) {
-        if (v === '```') i--;
-        v = block(indent + 1);
-      }
+      if (prop[2] === '=' && (v === '' || v === '```')) v = block(indent + 1, v === '```');
       parent.props[prop[1]!] = v;
     }
   }
@@ -184,7 +181,7 @@ function fromTmdl(files: Array<{ file: string; text: string }>): { tables: PbiTa
             name: n.name,
             file,
             physical: n.children.filter((c) => c.kind === 'partition').map((p) => physicalTableOf(p.props['source'] ?? p.value ?? '')).find(Boolean) ?? null,
-            columns: n.children.filter((c) => c.kind === 'column').map((c) => ({ name: c.name, source: c.props['sourceColumn'] ?? c.name })),
+            columns: n.children.filter((c) => c.kind === 'column').map((c) => ({ name: c.name, source: c.props['sourceColumn'] ?? c.name, calculated: c.value !== null })),
             measures: n.children.filter((c) => c.kind === 'measure').map((m) => ({ name: m.name, expression: m.value ?? '', description: m.description })),
           });
         }
@@ -295,11 +292,15 @@ export function daxToSql(expression: string, ctx: DaxCtx): { select: string; whe
     p++;
     return t;
   };
+  // `[Amount]` with no table names a column of the measure's own table when no
+  // measure has that name, as DAX allows inside a table's measures.
+  const isBareColumn = (t: Tok | undefined) => t?.t === 'measure' && !ctx.table.measures.some((m) => m.name === t.v) && ctx.table.columns.some((c) => c.name === t.v);
   const column = (t: Tok, rowContext = false): string => {
-    const table = ctx.tables.get(t.table ?? '');
+    const table = isBareColumn(t) ? ctx.table : ctx.tables.get(t.table ?? '');
     if (!table || table !== ctx.table) throw new Unsupported(`column of another table: ${t.table}`);
     const col = table.columns.find((c) => c.name === t.v);
     if (!col && rowContext) throw new Unsupported('unknown column');
+    if (col?.calculated) throw new Unsupported(`calculated column ${t.v}`);
     return col?.source ?? t.v;
   };
   // Row-level arithmetic (SUMX bodies, filter values).
@@ -312,7 +313,7 @@ export function daxToSql(expression: string, ctx: DaxCtx): { select: string; whe
     const t = take();
     if (t.t === 'num') return t.v;
     if (t.t === 'str') return sqlLiteral(t.v);
-    if (t.t === 'col') return column(t, true);
+    if (t.t === 'col' || isBareColumn(t)) return column(t, true);
     if (t.v === '(') {
       const e = rowExpr();
       take(')');
@@ -332,7 +333,7 @@ export function daxToSql(expression: string, ctx: DaxCtx): { select: string; whe
       return `(${f})`;
     }
     const c = take();
-    if (c.t !== 'col') throw new Unsupported('filter must start with a column');
+    if (c.t !== 'col' && !isBareColumn(c)) throw new Unsupported('filter must start with a column');
     const col = column(c, true);
     const op = take();
     if (op.t === 'ident' && op.v.toUpperCase() === 'IN') {
@@ -399,7 +400,7 @@ export function daxToSql(expression: string, ctx: DaxCtx): { select: string; whe
     let out: string;
     if (AGG_FN[fn]) {
       const c = take();
-      if (c.t !== 'col') throw new Unsupported(`${fn} needs a column`);
+      if (c.t !== 'col' && !isBareColumn(c)) throw new Unsupported(`${fn} needs a column`);
       const col = column(c, true);
       out = fn === 'DISTINCTCOUNT' ? `count(DISTINCT ${col})` : fn === 'MEDIAN' ? `percentile_cont(0.5) WITHIN GROUP (ORDER BY ${col})` : `${AGG_FN[fn]}(${col})`;
     } else if (fn === 'COUNTROWS') {

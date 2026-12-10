@@ -108,4 +108,43 @@ describe('Power BI', () => {
     expect(t?.children[1]?.props).toEqual({ sourceColumn: 'quantity' });
     expect(physicalTableOf('Source{[Schema="dbo",Item="Orders"]}[Data]')).toEqual({ namespace: ['dbo'], name: 'Orders' });
   });
+
+  it('parses a fence that opens on the `=` line, as Power BI Desktop saves it', () => {
+    const text = "table Sales\n\tmeasure Margin = ```\n\t\t\tSUMX (\n\t\t\t    Sales,\n\t\t\t    Sales[Qty] * Sales[Price]\n\t\t\t)\n\t\t\t```\n\t\tformatString: 0\n\n\t\tkpi\n\t\t\ttargetExpression = ```\n\t\t\t\t[Margin]\n\t\t\t\t```\n\n\tcolumn Qty\n\t\tsourceColumn: qty\n";
+    const [t] = parseTmdl(text);
+    expect(t?.children[0]).toMatchObject({ kind: 'measure', name: 'Margin', props: { formatString: '0' } });
+    expect(t?.children[0]?.value).toBe('SUMX (\n\t\t\t    Sales,\n\t\t\t    Sales[Qty] * Sales[Price]\n\t\t\t)');
+    expect(t?.children[1]).toMatchObject({ kind: 'column', name: 'Qty', props: { sourceColumn: 'qty' } });
+  });
+
+  it('reads bare [Column] references and skips calculated columns', () => {
+    const table = {
+      name: 'Sales',
+      file: 't',
+      physical: { namespace: ['dbo'], name: 'FactSales' },
+      columns: [{ name: 'SalesAmount', source: 'SalesAmount' }, { name: 'Qty', source: 'qty' }, { name: 'Region', source: 'region' }, { name: 'Margin', source: 'Margin', calculated: true }],
+      measures: [{ name: 'Total', expression: 'SUM([SalesAmount])', description: null }],
+    };
+    const ctx = { table, tables: new Map([['Sales', table]]), depth: 0 };
+    expect(daxToSql('SUM([SalesAmount])', ctx)).toEqual({ select: 'sum(SalesAmount)', where: [] });
+    expect(daxToSql('DISTINCTCOUNT([Qty])', ctx)?.select).toBe('count(DISTINCT qty)');
+    expect(daxToSql('SUMX(Sales, [Qty] * 2)', ctx)?.select).toBe('sum(qty * 2)');
+    expect(daxToSql('CALCULATE([Total], [Region] = "EU")', ctx)).toEqual({ select: '(sum(SalesAmount))', where: ["region = 'EU'"] });
+    // [Total] is a measure, so it is not mistaken for a column.
+    expect(daxToSql('[Total] * 2', ctx)?.select).toBe('(sum(SalesAmount)) * 2');
+    expect(daxToSql('SUM([Margin])', ctx)).toBeNull();
+    expect(daxToSql('SUM([Missing])', ctx)).toBeNull();
+  });
+
+  it('marks calculated columns in TMSL and TMDL', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'calc-'));
+    const m = 'let S = Sql.Database("h", "d"), T = S{[Schema="dbo",Item="FactSales"]}[Data] in T';
+    const bim = { model: { tables: [{ name: 'Sales', columns: [{ name: 'Amount', sourceColumn: 'Amount' }, { type: 'calculated', name: 'Margin', expression: '[Amount] * 0.1' }], measures: [{ name: 'Total', expression: 'SUM([Amount])' }, { name: 'Total margin', expression: 'SUM([Margin])' }], partitions: [{ source: { type: 'm', expression: m } }] }], relationships: [] } };
+    await writeFile(join(dir, 'model.bim'), JSON.stringify(bim));
+    const r = await readPowerBi({ modelPath: join(dir, 'model.bim') });
+    expect(r.artifacts.map((a) => a.sql)).toEqual(['SELECT sum(Amount) FROM dbo.FactSales']);
+    expect(r.warnings[0]).toMatch(/1 measure/);
+    const [t] = parseTmdl('table Sales\n\tcolumn Margin = [Amount] * 0.1\n\tcolumn Amount\n\t\tsourceColumn: Amount\n');
+    expect(t?.children.map((c) => c.value)).toEqual(['[Amount] * 0.1', null]);
+  });
 });
