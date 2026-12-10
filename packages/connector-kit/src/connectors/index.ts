@@ -6,6 +6,8 @@ import { confluence } from './confluence.ts'
 import { docusign } from './docusign.ts'
 import { fireflies } from './fireflies.ts'
 import { gong } from './gong.ts'
+import { googleAnalytics } from './google-analytics.ts'
+import { googleSearchConsole } from './google-search-console.ts'
 import { googleSheets } from './google-sheets.ts'
 import { hubspot } from './hubspot.ts'
 import { intercom } from './intercom.ts'
@@ -37,7 +39,7 @@ import { zendesk } from './zendesk.ts'
 
 import type { ConnectorDefinition } from '../types.ts'
 
-export { airtable, asana, brevo, clickup, confluence, docusign, fireflies, gong, googleSheets, hubspot, intercom, jira, lemonsqueezy, linear, loopio, monday, netsuite, notion, paddle, pipedrive, planhat, posthog, quickbooks, salesforce, salesloft, semrush, sensorTower, sentry, servicenow, similarweb, stripe, trello, trustpilot, xero, youtrack, zendesk }
+export { airtable, asana, brevo, clickup, confluence, docusign, fireflies, gong, googleAnalytics, googleSearchConsole, googleSheets, hubspot, intercom, jira, lemonsqueezy, linear, loopio, monday, netsuite, notion, paddle, pipedrive, planhat, posthog, quickbooks, salesforce, salesloft, semrush, sensorTower, sentry, servicenow, similarweb, stripe, trello, trustpilot, xero, youtrack, zendesk }
 
 /** Every built-in connector, in catalog order (by category: CRM and sales, billing, accounting, support, work, knowledge, data, analytics, market intelligence). */
 export const builtinConnectors: ConnectorDefinition[] = [
@@ -72,7 +74,9 @@ export const builtinConnectors: ConnectorDefinition[] = [
   docusign,
   loopio,
   posthog,
+  googleAnalytics,
   brevo,
+  googleSearchConsole,
   sensorTower,
   similarweb,
   semrush,
