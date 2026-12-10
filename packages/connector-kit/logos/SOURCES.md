@@ -40,6 +40,7 @@ All files were cleaned for inline use: square `viewBox` (the mark centred, no ad
 | sentry | Sentry | https://sentry.io/branding/ (site logo glyph) | vendor glyph; `currentColor` set to `#362D59` |
 | servicenow | ServiceNow | https://store.servicenow.com/images/storeui/favicon.svg | vendor symbol (green "o") from the ServiceNow Store |
 | similarweb | Similarweb | https://www.similarweb.com (site header logo) | symbol taken from the header logo, `#092540` as used on the site (the raster favicon is two-tone) |
+| sqlserver | Microsoft SQL Server | https://github.com/devicons/devicon (`icons/microsoftsqlserver/microsoftsqlserver-original.svg`) | fallback, devicon (MIT): the SQL Server icon; Microsoft publishes no standalone product mark for download. Retrieved December 2026 |
 | stripe | Stripe | https://images.stripeassets.com/fzn2n1nzq965/1hgcBNd12BfT9VLgbId7By/01d91920114b124fb4cf6d448f9f06eb/favicon.svg | vendor app icon, current branding |
 | trello | Trello | https://atlassian.design/foundations/logos (`trello_app.zip`, `Trello_icon.svg`) | official icon from the Atlassian logo library |
 | trustpilot | Trustpilot | https://github.com/simple-icons/simple-icons (`trustpilot.svg`) | fallback, Simple Icons (CC0), brand colour `#00B67A` applied |

@@ -20,6 +20,7 @@ import {
   DatabricksConnector,
   MongoDbConnector,
   MySqlConnector,
+  SqlServerConnector,
   RedshiftConnector,
   SnowflakeConnector,
   PostgresConnector,
@@ -29,6 +30,7 @@ import {
   databricksErrorClass,
   mongoErrorClass,
   mysqlSourceErrorClass,
+  sqlServerSourceErrorClass,
   pgSourceErrorClass,
   readCube,
   readDbt,
@@ -106,6 +108,8 @@ export function connectorFor(source: SourceConfig, credentials?: CredentialStore
       return new RedshiftConnector({ connectionString: source.connection, ...limits });
     case 'mysql':
       return new MySqlConnector({ connectionString: source.connection, allowPublicKeyRetrieval: source.allowPublicKeyRetrieval, ...limits });
+    case 'sqlserver':
+      return new SqlServerConnector({ host: source.host, port: source.port, database: source.database, auth: source.auth, encrypt: source.encrypt, trustServerCertificate: source.trustServerCertificate, ...limits });
     case 'clickhouse':
       return new ClickHouseConnector({ url: source.url, user: source.user, password: source.password, sampleRows: source.sampleRows, statementTimeoutMs: limits.statementTimeoutMs });
     case 'mongodb':
@@ -136,6 +140,8 @@ export function sourceErrorClass(kind: SourceConfig['kind'], err: unknown): stri
       return pgSourceErrorClass(err);
     case 'mysql':
       return mysqlSourceErrorClass(err);
+    case 'sqlserver':
+      return sqlServerSourceErrorClass(err);
     case 'mongodb':
       return mongoErrorClass(err);
     case 'clickhouse':

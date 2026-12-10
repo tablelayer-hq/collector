@@ -14,7 +14,7 @@ classified as personal, secret, financial or free text.
 | `packages/policy` | Policy matcher and resolver, field classifier, redactor, payload validator |
 | `packages/connector-kit` | API connector spec format, HTTP runtime (auth, paging, rate limits, egress checks), the built-in catalog of SaaS connectors and their logos |
 | `packages/connector-specs` | Connector specs maintained on top of the catalog (SAP S/4HANA, SAP Business One); data only, so the platform can list them |
-| `packages/connectors` | Databases and warehouses (Postgres, Snowflake, BigQuery, Databricks, Redshift, MySQL, ClickHouse, MongoDB), API connectors, and semantic models: dbt, LookML, Cube, Power BI, Databricks metric views |
+| `packages/connectors` | Databases and warehouses (Postgres, Snowflake, BigQuery, Databricks, Redshift, MySQL, SQL Server, ClickHouse, MongoDB), API connectors, and semantic models: dbt, LookML, Cube, Power BI, Databricks metric views |
 | `packages/collector` | CLI and daemon: `init`, `test`, `snapshot [--dry-run]`, `run`, `inspect`, `egress`, `policy explain` |
 | `packages/brand` | Product names, binary names and env prefixes, read from `brand/brand.json` |
 
@@ -40,6 +40,7 @@ source the collector connects to, by host and port only (`kind: source`).
 | `databricks` | SQL Statement Execution API, OAuth M2M or token | Unity Catalog information_schema, declared keys, metric views | `TABLESAMPLE (n ROWS)` | system.access.table_lineage, system.query.history | `EXPLAIN EXTENDED` |
 | `redshift` | `pg` driver, SSL by default | svv_all_* views, declared keys, svv_table_info estimates | random sample (no TABLESAMPLE) | sys_query_history, falling back to stl_query | `EXPLAIN` in a read-only transaction |
 | `mysql` | `mysql2`, TLS when the server offers it; `?ssl=true` for verified TLS (below) | information_schema, keys, column histograms | bounded sample | performance_schema statement digests | `EXPLAIN` in a read-only transaction |
+| `sqlserver` | `mssql` (TDS), TLS verified by default; SQL login or Microsoft Entra ID | sys catalog views, declared keys and unique indexes, `MS_Description` | statistics histograms, or `TABLESAMPLE SYSTEM` | Query Store | `SET SHOWPLAN_XML` (compiles, never runs), one `SELECT` |
 | `clickhouse` | HTTP interface, `readonly` on every query | system.tables and columns, primary and sorting keys | bounded sample | system.query_log | `EXPLAIN SYNTAX` and `EXPLAIN PLAN` |
 | `mongodb` | `mongodb` driver | collections, fields and types inferred from a sample, unique indexes | value lists from the sample | – | – (no SQL) |
 
@@ -87,8 +88,8 @@ sources:
 `collector test` prints a warning when the connection is not encrypted, when TLS is
 not verified, or when the key is fetched without TLS.
 
-How each was tested: MySQL 8.4, ClickHouse 26.11 and MongoDB 8.3 against real
-servers in containers; Postgres against a real server; Redshift against Postgres with
+How each was tested: MySQL 8.4, SQL Server 2022, ClickHouse 26.11 and MongoDB 8.3
+against real servers in containers; Postgres against a real server; Redshift against Postgres with
 stand-ins for its system views; Snowflake, BigQuery and Databricks against simulated
 APIs. Before relying on the last four in production, run `collector test` and a dry run
 against a real account.
@@ -98,6 +99,45 @@ origin (`https://<account>.snowflakecomputing.com`, `https://bigquery.googleapis
 for proxies, private endpoints and testing. Credentials go to that origin, so it must
 be `https://`; plain `http://` is accepted only on `127.0.0.1` or `localhost`, as for
 Databricks and ClickHouse.
+
+## SQL Server
+
+One source reads one database of SQL Server 2016 or later, Azure SQL Database, Azure SQL
+Managed Instance or a Microsoft Fabric SQL endpoint (all speak TDS). Namespaces are
+`[database, schema]`.
+
+```yaml
+sources:
+  - id: dw
+    kind: sqlserver
+    host: sql.internal.example        # or <server>.database.windows.net
+    port: 1433                        # the default
+    database: AdventureWorksDW
+    auth: { type: sql, user: ${MSSQL_USER}, password: ${MSSQL_PASSWORD} }
+    # auth: { type: entraServicePrincipal, tenantId: ..., clientId: ..., clientSecret: ${ENTRA_SECRET} }
+    # auth: { type: entraToken, token: ${ENTRA_ACCESS_TOKEN} }
+    encrypt: true                     # the default: TLS for the whole connection
+    trustServerCertificate: false     # the default: the server certificate is verified
+    powerbi: { modelPath: /srv/pbi/Sales.SemanticModel }   # optional, see Semantic models
+```
+
+`collector test` warns when `encrypt` is off or the certificate is not verified, and prints a
+grants script: `VIEW DEFINITION` on a schema shows its tables, columns, keys and
+descriptions without reading rows; `VIEW DATABASE PERFORMANCE STATE` (`VIEW DATABASE STATE`
+before SQL Server 2022) reads Query Store for usage, which must be on for the database;
+`SELECT` adds scan mode and join evidence. SQL validation compiles one `SELECT` under
+`SET SHOWPLAN_XML ON`, which returns the plan without running the statement, so it needs
+`SHOWPLAN`; SQL Server still checks `SELECT` on the tables the statement names. Anything
+but a single `SELECT` (or `WITH ... SELECT`) is refused before it reaches the server.
+
+Statistics come from the histograms SQL Server keeps (`sys.dm_db_stats_histogram`), which
+need `SELECT` on the column; without it catalog mode sends no estimates and reads no
+values. Scan mode reads whole tables up to 200,000 rows, and a page sample
+(`TABLESAMPLE SYSTEM ... REPEATABLE`) of about 100,000 rows above that.
+
+Tested against SQL Server 2022 in a container, with SQL logins. Entra ID sign-in, Azure SQL
+and Fabric endpoints use the same driver and queries but have not been tested against a
+real account: run `collector test` and a dry run first.
 
 ## Databricks
 
