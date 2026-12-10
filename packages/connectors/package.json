@@ -7,16 +7,18 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ctx/connector-specs": "workspace:*",
-    "@ctx/protocol": "workspace:*",
-    "@ctx/policy": "workspace:*",
     "@ctx/connector-kit": "workspace:*",
-    "yaml": "2.9.1",
-    "pg": "8.23.1",
+    "@ctx/connector-specs": "workspace:*",
+    "@ctx/policy": "workspace:*",
+    "@ctx/protocol": "workspace:*",
+    "mongodb": "7.10.0",
+    "mssql": "12.8.4",
     "mysql2": "3.26.1",
-    "mongodb": "7.10.0"
+    "pg": "8.23.1",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@types/mssql": "^12.3.2",
     "@types/pg": "^8.15.0"
   }
 }

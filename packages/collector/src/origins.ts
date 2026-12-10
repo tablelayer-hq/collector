@@ -74,6 +74,8 @@ export function sourceOrigins(source: SourceConfig): SourceOrigin[] {
       return connectionOrigins(source.connection, DEFAULT_PORT['mysql']!);
     case 'mongodb':
       return connectionOrigins(source.connection, DEFAULT_PORT['mongodb']!);
+    case 'sqlserver':
+      return [{ host: source.host, port: source.port }];
     case 'api':
       return [];
   }

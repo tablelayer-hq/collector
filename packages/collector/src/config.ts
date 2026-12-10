@@ -112,6 +112,22 @@ export const SourceConfig = z.discriminatedUnion('kind', [
     // connection without TLS anyone on the path can swap the key and recover the password (README).
     allowPublicKeyRetrieval: z.boolean().default(false),
   }),
+  SourceBase.extend({
+    kind: z.literal('sqlserver'),
+    // SQL Server, Azure SQL Database or Managed Instance, or a Fabric SQL endpoint: one database per source.
+    host: z.string().min(1).refine((h) => !/[\s/]/.test(h), { message: 'host is a name or address, without a scheme or path' }),
+    port: z.number().int().min(1).max(65535).default(1433),
+    database: z.string().min(1),
+    auth: z.discriminatedUnion('type', [
+      z.object({ type: z.literal('sql'), user: z.string().min(1), password: z.string() }),
+      // Microsoft Entra ID: an app registration (service principal) with a client secret, or a current access token.
+      z.object({ type: z.literal('entraServicePrincipal'), tenantId: z.string().min(1), clientId: z.string().min(1), clientSecret: z.string().min(1) }),
+      z.object({ type: z.literal('entraToken'), token: z.string().min(1) }),
+    ]),
+    // TLS is on and the certificate is verified unless these say otherwise; `collector test` warns.
+    encrypt: z.boolean().default(true),
+    trustServerCertificate: z.boolean().default(false),
+  }),
   SourceBase.extend({ kind: z.literal('clickhouse'), url: z.string().url(), user: z.string().min(1), password: z.string(), sampleRows: z.number().int().min(1000).max(1_000_000).default(100_000) }),
   SourceBase.extend({ kind: z.literal('mongodb'), connection: z.string().min(1), sampleDocuments: z.number().int().min(10).max(10_000).default(1000) }),
   SourceBase.extend({

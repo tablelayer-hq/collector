@@ -146,7 +146,7 @@ export const SnapshotPart = z.object({
 export type SnapshotPart = z.infer<typeof SnapshotPart>;
 export type SnapshotPartInput = z.input<typeof SnapshotPart>;
 
-export const SourceKind = z.enum(['postgres', 'snowflake', 'bigquery', 'databricks', 'redshift', 'mysql', 'clickhouse', 'mongodb', 'dbt', 'api']);
+export const SourceKind = z.enum(['postgres', 'snowflake', 'bigquery', 'databricks', 'redshift', 'mysql', 'sqlserver', 'clickhouse', 'mongodb', 'dbt', 'api']);
 export type SourceKind = z.infer<typeof SourceKind>;
 
 export const ManifestPart = z.object({
@@ -181,7 +181,7 @@ export const Manifest = ManifestBody.extend({
 export type Manifest = z.infer<typeof Manifest>;
 
 // Collector tasks.
-export const Dialect = z.enum(['snowflake', 'bigquery', 'postgres', 'databricks', 'redshift', 'mysql', 'clickhouse']);
+export const Dialect = z.enum(['snowflake', 'bigquery', 'postgres', 'databricks', 'redshift', 'mysql', 'sqlserver', 'clickhouse']);
 export type Dialect = z.infer<typeof Dialect>;
 
 export const EvidenceJoinInput = z.object({

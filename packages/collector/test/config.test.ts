@@ -34,6 +34,15 @@ describe('collector config', () => {
     expect(await executeTask(task, config)).toMatchObject({ status: 'error', error: { code: 'not_enabled' } });
   });
 
+  it('reads SQL Server sources: TLS verified by default, SQL or Entra sign-in', () => {
+    const ms = { id: 'dw', kind: 'sqlserver', host: 'sql.example.test', database: 'AdventureWorksDW', auth: { type: 'sql', user: 'u', password: 'p' } };
+    expect(CollectorConfig.parse({ sources: [ms] }).sources[0]).toMatchObject({ port: 1433, encrypt: true, trustServerCertificate: false });
+    expect(CollectorConfig.parse({ sources: [{ ...ms, auth: { type: 'entraServicePrincipal', tenantId: 't', clientId: 'c', clientSecret: 's' } }] }).sources[0]).toMatchObject({ auth: { type: 'entraServicePrincipal' } });
+    expect(() => CollectorConfig.parse({ sources: [{ ...ms, host: 'https://sql.example.test' }] })).toThrow();
+    expect(() => CollectorConfig.parse({ sources: [{ ...ms, auth: { type: 'entraServicePrincipal', tenantId: 't' } }] })).toThrow();
+    expect(() => CollectorConfig.parse({ sources: [{ ...ms, database: '' }] })).toThrow();
+  });
+
   it('keeps MySQL public-key retrieval off unless the source turns it on', () => {
     const mysql = { id: 'm', kind: 'mysql', connection: 'mysql://u:p@db:3306/' };
     expect(CollectorConfig.parse({ sources: [mysql] }).sources[0]).toMatchObject({ allowPublicKeyRetrieval: false });

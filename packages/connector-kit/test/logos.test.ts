@@ -8,7 +8,7 @@ import { catalog } from '../src/catalog.ts'
 import { builtinConnectors } from '../src/connectors/index.ts'
 import { connectorLogo, logoIds, svgProblems } from '../src/logos.ts'
 
-const DATABASES = ['postgres', 'mysql', 'mongodb', 'clickhouse']
+const DATABASES = ['postgres', 'mysql', 'sqlserver', 'mongodb', 'clickhouse']
 const expected = [
   ...builtinConnectors.map((definition) => definition.spec.id),
   ...DATABASES
