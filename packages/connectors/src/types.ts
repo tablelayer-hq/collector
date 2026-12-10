@@ -82,6 +82,8 @@ export interface TestReport {
   missingGrants: string[];
   /** Why the connection failed: `auth`, `timeout`, `permission`, `network` or `other`. */
   errorClass?: string;
+  /** What weakens the connection's security (no TLS, unverified TLS, key retrieval without TLS), shown by `collector test`. */
+  warnings?: string[];
 }
 
 /**

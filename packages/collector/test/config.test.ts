@@ -34,6 +34,13 @@ describe('collector config', () => {
     expect(await executeTask(task, config)).toMatchObject({ status: 'error', error: { code: 'not_enabled' } });
   });
 
+  it('keeps MySQL public-key retrieval off unless the source turns it on', () => {
+    const mysql = { id: 'm', kind: 'mysql', connection: 'mysql://u:p@db:3306/' };
+    expect(CollectorConfig.parse({ sources: [mysql] }).sources[0]).toMatchObject({ allowPublicKeyRetrieval: false });
+    expect(CollectorConfig.parse({ sources: [{ ...mysql, allowPublicKeyRetrieval: true }] }).sources[0]).toMatchObject({ allowPublicKeyRetrieval: true });
+    expect(() => CollectorConfig.parse({ sources: [{ ...mysql, allowPublicKeyRetrieval: 'yes' }] })).toThrow();
+  });
+
   it('accepts saved queries without a dbt manifest and refuses an empty dbt block', () => {
     const base = { sources: [{ id: 'w', kind: 'postgres', connection: 'postgres://x' }] };
     expect(CollectorConfig.parse({ ...base, sources: [{ ...base.sources[0], dbt: { savedQueriesDir: '/sql' } }] }).sources[0]).toMatchObject({ dbt: { savedQueriesDir: '/sql' } });
