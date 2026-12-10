@@ -14,6 +14,13 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # cosign-installer v4 installs cosign v3, which stores image signatures in the new
+      # bundle format under a different tag. Our images are verified with cosign v2, which
+      # does not find those signatures ("no signatures found"). Every repository that signs
+      # or verifies moves to v4 together, verifier first; until then stay on v3.
+      - dependency-name: sigstore/cosign-installer
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /deploy/images
     schedule: { interval: weekly }
