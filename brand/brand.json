@@ -1,5 +1,5 @@
 {
-  "productName": "Context Dev",
+  "productName": "TableLayer",
   "cli": "ctxdev",
   "envPrefix": "CTXDEV",
   "dotDir": ".ctxdev",
@@ -10,7 +10,7 @@
   "org": "ctx-dev-unpublished",
   "imageRegistry": "ghcr.io",
   "domain": "localhost",
-  "mcpServerName": "Context Dev",
+  "mcpServerName": "TableLayer",
   "frozen": false,
   "aliases": {},
   "forbiddenSha256": [
