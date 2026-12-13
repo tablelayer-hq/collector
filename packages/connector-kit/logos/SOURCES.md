@@ -15,6 +15,8 @@ All files were cleaned for inline use: square `viewBox` (the mark centred, no ad
 | docusign | Docusign | https://www.docusign.com (site header logo) | symbol taken from the header logo (2024 branding); the overlap shape has no fill in the source and is black |
 | fireflies | Fireflies.ai | https://fireflies.ai/_next/static/media/logo.1fprk7ded93vh.svg | vendor symbol |
 | gong | Gong | https://www.gong.io/marketing-assets/favicon.svg | vendor app icon, current branding |
+| google-analytics | Google Analytics | https://github.com/gilbarbara/logos (`google-analytics.svg`) | fallback, gilbarbara/logos (CC0): the Analytics bar mark; square `viewBox` added. Retrieved December 2026 |
+| google-search-console | Google Search Console | https://github.com/gilbarbara/logos (`google-search-console.svg`) | fallback, gilbarbara/logos (CC0): the Search Console mark; square `viewBox` added. Retrieved December 2026 |
 | google-sheets | Google Sheets | https://www.gstatic.com/images/branding/productlogos/sheets_2026q3/v1/web/192px.svg | official product logo (2026 version) |
 | hubspot | HubSpot | https://www.hubspot.com (site sprocket icon) | vendor sprocket, `#FF5C35` |
 | intercom | Intercom | https://www.intercom.com (site logo) | vendor symbol; `currentColor` set to black as shown on a light background |

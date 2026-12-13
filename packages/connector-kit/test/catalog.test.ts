@@ -36,7 +36,9 @@ describe('catalog', () => {
       'docusign',
       'loopio',
       'posthog',
+      'google-analytics',
       'brevo',
+      'google-search-console',
       'sensor-tower',
       'similarweb',
       'semrush',
@@ -60,7 +62,7 @@ describe('catalog', () => {
 
   it('describes connectors without credentials', () => {
     const entries = catalog()
-    expect(entries).toHaveLength(36)
+    expect(entries).toHaveLength(38)
     const stripe = entries.find((entry) => entry.id === 'stripe')!
     expect(stripe.webhooks).toBe(true)
     expect(stripe.auth).toEqual(['bearer', 'oauth2'])
