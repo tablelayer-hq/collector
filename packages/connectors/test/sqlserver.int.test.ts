@@ -187,6 +187,18 @@ describe('SQL Server connector (real engine)', () => {
     expect((await connector.validateSql('SELECT id FROM sales.orders', 5_000)).status).toBe('pass');
   });
 
+  it('never runs a statement when validations overlap', async () => {
+    await admin('USE shop; INSERT INTO other.misc VALUES (1)');
+    // One validation's SHOWPLAN OFF must not leave another's statement to run for real.
+    const results = await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        new Promise((r) => setTimeout(r, i * 2)).then(() => connector.validateSql(i % 2 ? 'SELECT id FROM sales.orders' : 'SELECT 1; DELETE FROM other.misc', 5_000)),
+      ),
+    );
+    expect(results.map((r) => r.status)).toEqual(Array.from({ length: 20 }, (_, i) => (i % 2 ? 'pass' : 'fail')));
+    expect(await admin('USE shop; SELECT COUNT(*) AS n FROM other.misc')).toEqual([{ n: 1 }]);
+  });
+
   it('works with the catalog-mode grants script', async () => {
     const script = connector.grantsScript('catalog').replaceAll(':password', "'Collector-pw-2'").replaceAll(':schema', 'sales');
     await admin(`USE shop; ${script}`);

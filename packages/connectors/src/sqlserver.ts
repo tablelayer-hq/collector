@@ -543,24 +543,38 @@ export class SqlServerConnector implements Connector {
     const statement = text.trim().replace(/;\s*$/, '');
     const kw = leadingKeyword(statement);
     if (kw !== 'SELECT' && kw !== 'WITH') return { status: 'fail', errorClass: 'permission', message: 'only a single SELECT statement is validated', referenced: none };
-    let pool: sql.ConnectionPool | undefined;
     try {
-      pool = await this.plans(Math.min(Math.floor(timeoutMs), 60_000));
-      await pool.request().batch('SET SHOWPLAN_XML ON');
+      const pool = await this.plans(Math.min(Math.floor(timeoutMs), 60_000));
+      // SHOWPLAN is a session setting, so SET and statement must share one connection.
+      // Plain pool requests may each take a different one (a reconnect) or interleave
+      // with another validation's SET SHOWPLAN_XML OFF, and the statement would run.
+      // A transaction holds one connection until it ends, and with a pool of one it
+      // also makes validations wait for each other; nothing in it ever commits.
+      const tx = new sql.Transaction(pool);
+      await tx.begin();
+      let stuck = false;
       try {
-        const res = await pool.request().batch(statement);
-        const sets = (res.recordsets as unknown as Row[][]) ?? [];
-        const xml = sets.flatMap((s) => s.map((r) => str(Object.values(r)[0]) ?? '')).join('\n');
-        if (statementCount(xml) !== 1) return { status: 'fail', errorClass: 'syntax', message: 'more than one statement', referenced: none };
-        if (/<StmtSimple\b[^>]*StatementType="(?!SELECT)/.test(xml)) return { status: 'fail', errorClass: 'permission', message: 'only a single SELECT statement is validated', referenced: none };
-        return { status: 'pass', referenced: referencedFromShowplan(xml) };
+        await new sql.Request(tx).batch('SET SHOWPLAN_XML ON');
+        try {
+          const res = await new sql.Request(tx).batch(statement);
+          const sets = (res.recordsets as unknown as Row[][]) ?? [];
+          const xml = sets.flatMap((s) => s.map((r) => str(Object.values(r)[0]) ?? '')).join('\n');
+          if (statementCount(xml) !== 1) return { status: 'fail', errorClass: 'syntax', message: 'more than one statement', referenced: none };
+          if (/<StmtSimple\b[^>]*StatementType="(?!SELECT)/.test(xml)) return { status: 'fail', errorClass: 'permission', message: 'only a single SELECT statement is validated', referenced: none };
+          return { status: 'pass', referenced: referencedFromShowplan(xml) };
+        } finally {
+          await new sql.Request(tx).batch('SET SHOWPLAN_XML OFF').catch(() => {
+            stuck = true;
+          });
+        }
       } finally {
-        await pool.request().batch('SET SHOWPLAN_XML OFF').catch(async () => {
+        await tx.rollback().catch(() => undefined);
+        if (stuck) {
           // A connection left with SHOWPLAN on must not be reused.
           const p = this.planPool;
           this.planPool = null;
           await p?.then((c) => c.close()).catch(() => undefined);
-        });
+        }
       }
     } catch (err) {
       return { status: 'fail', errorClass: sqlServerErrorClass(err), message: scrubLiterals(err instanceof Error ? err.message : String(err)), referenced: none };
