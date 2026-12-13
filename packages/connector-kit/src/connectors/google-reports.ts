@@ -2,7 +2,9 @@ import type { AuthSpec } from '../spec.ts'
 
 /*
  * Shared by the Google report connectors (Analytics, Search Console): Google
- * OAuth with offline access, and the date arithmetic of daily reports read
+ * OAuth with offline access and only the connector's own read-only scope
+ * (no include_granted_scopes, so a token never carries scopes granted earlier
+ * to the same client), and the date arithmetic of daily reports read
  * incrementally. A report's cursor is the last day that returned rows
  * (YYYY-MM-DD); the next run starts `lookbackDays` before it, because recent
  * days are still being processed, and upserts the rows again by id.
@@ -17,7 +19,7 @@ export function googleOAuth(scopes: string[]): AuthSpec {
     scopeSeparator: ' ',
     pkce: true,
     clientAuth: 'body',
-    authorizeParams: { access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true' }
+    authorizeParams: { access_type: 'offline', prompt: 'consent' }
   }
 }
 

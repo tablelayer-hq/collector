@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { googleAnalytics } from '../../src/connectors/index.ts'
+import { googleAnalytics, googleSearchConsole } from '../../src/connectors/index.ts'
 import { googleAnalyticsReports, propertyIdOf, reportRecord } from '../../src/connectors/google-analytics.ts'
 import { parseConnectorSpec, type ConnectionContext } from '../../src/index.ts'
 import { mockRuntime, readAll, records } from '../helpers.ts'
@@ -27,6 +27,17 @@ describe('google analytics 4', () => {
       expect(report.report.metrics.filter((m) => /rate|average|bounce|perSession/i.test(m))).toEqual([])
     }
     expect(spec.auth[0]).toMatchObject({ type: 'oauth2', scopes: ['https://www.googleapis.com/auth/analytics.readonly'] })
+  })
+
+  it('asks Google for its read-only scope alone, never earlier grants', () => {
+    for (const connector of [googleAnalytics, googleSearchConsole]) {
+      const auth = parseConnectorSpec(connector.spec).auth[0]
+      expect(auth?.type).toBe('oauth2')
+      if (auth?.type !== 'oauth2') continue
+      expect(auth.scopes.length).toBe(1)
+      expect(auth.scopes[0]).toMatch(/\.readonly$/)
+      expect(auth.authorizeParams).not.toHaveProperty('include_granted_scopes')
+    }
   })
 
   it('tests with a one-row report and names the property, time zone and currency', async () => {
