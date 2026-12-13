@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-13)
 
 - Two built-in API connectors, in beta, both read-only with Google sign-in: Google Analytics 4 (`google-analytics`, Data API `runReport`: daily reports of totals, traffic sources, landing pages, pages, countries and devices, and events, with metrics that add up across days) and Google Search Console (`google-search-console`, Search Analytics: daily clicks, impressions, CTR and position by query, page, country and device, finalised data only). Both read incrementally by day, re-reading the last three days. Tested against recorded API shapes, not yet a real property.
 - SQL Server sources (`kind: sqlserver`): SQL Server 2016 and later, Azure SQL Database and Managed Instance, and Fabric SQL endpoints over TDS, with SQL logins or Microsoft Entra ID (service principal or access token). TLS is on and verified by default. Catalog from the sys views (keys, unique indexes, `MS_Description`), estimates from statistics histograms, scan mode over a page sample, usage from Query Store, join evidence, and SQL validation under `SET SHOWPLAN_XML` that never runs the statement and accepts one `SELECT` only, on one pinned connection so overlapping validations never run a statement. New source kind and dialect `sqlserver` in the protocol.
