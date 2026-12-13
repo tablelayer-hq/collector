@@ -7,6 +7,7 @@ export * from './snowflake.ts';
 export * from './bigquery.ts';
 export * from './redshift.ts';
 export * from './mysql.ts';
+export * from './sqlserver.ts';
 export * from './clickhouse.ts';
 export * from './mongodb.ts';
 export * from './api.ts';
