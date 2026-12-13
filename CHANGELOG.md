@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- Fix: the Power BI import hung on TMDL files whose ``` fence opens on the `x =` line, as Power BI Desktop saves multi-line measures and KPI expressions; it now reads them. Bare column references (`SUM([SalesAmount])`) in a table's own measures now translate, and measures over a DAX calculated column are skipped instead of reading a column the warehouse does not have.
 - MySQL sources use TLS whenever the server offers it (unverified unless `?ssl=true`, which verifies the certificate), and connect in plain only when the server has no TLS; `?ssl=false` turns TLS off. Logins that need the server's RSA key over a connection without TLS (`caching_sha2_password`, `sha256_password`) are refused with error class `auth` unless the source sets the new `allowPublicKeyRetrieval: true` (off by default; refused as a URI parameter). `collector test` warns when a connection is unencrypted, unverified, or fetches the key without TLS. Fixes sign-in failures with mysql2 3.26, which no longer fetches the key over plain TCP by default.
 - Egress checks block NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`), site-local and every IPv6 spelling of a private IPv4 address. New `egressLookup(policy)` vets the addresses a socket connects to, so a name cannot re-resolve to a private address after the check (DNS rebinding).
 - Follow-up: the connector runtime (`runtime/http.ts`) still checks egress only before each request; pinning its sockets with `egressLookup` needs an undici dispatcher in connector-kit.
