@@ -30,6 +30,8 @@ describe('source origins', () => {
   it('reads only the authority of driver connection strings, with the driver default ports', () => {
     expect(sourceOrigins(parse({ id: 'pg', kind: 'postgres', connection: 'postgres://shop:s3cret@warehouse:5433/shop?sslmode=require' }))).toEqual([{ host: 'warehouse', port: 5433 }]);
     expect(sourceOrigins(parse({ id: 'rs', kind: 'redshift', connection: 'postgres://u:p@cluster.example.test/dev' }))).toEqual([{ host: 'cluster.example.test', port: 5439 }]);
+    expect(sourceOrigins(parse({ id: 'ms', kind: 'sqlserver', host: 'sql.example.test', database: 'dw', auth: { type: 'sql', user: 'u', password: 'p' } }))).toEqual([{ host: 'sql.example.test', port: 1433 }]);
+    expect(sourceOrigins(parse({ id: 'ms', kind: 'sqlserver', host: 'sql.example.test', port: 14330, database: 'dw', auth: { type: 'sql', user: 'u', password: 'p' } }))).toEqual([{ host: 'sql.example.test', port: 14330 }]);
     expect(sourceOrigins(parse({ id: 'my', kind: 'mysql', connection: 'mysql://root:pw@db.example.test/shop' }))).toEqual([{ host: 'db.example.test', port: 3306 }]);
     expect(sourceOrigins(parse({ id: 'mg', kind: 'mongodb', connection: 'mongodb://u:p%40ss@a.example.test,b.example.test:27018/app?replicaSet=rs0' }))).toEqual([
       { host: 'a.example.test', port: 27017 },

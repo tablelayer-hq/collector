@@ -1,7 +1,7 @@
 import { createServer, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BigQueryConnector, ClickHouseConnector, DatabricksConnector, MongoDbConnector, MySqlConnector, PostgresConnector, RedshiftConnector, SnowflakeConnector, CLIENT_TIMEOUT_GRACE_MS, type Connector } from '../src/index.ts';
+import { BigQueryConnector, ClickHouseConnector, DatabricksConnector, MongoDbConnector, MySqlConnector, PostgresConnector, SqlServerConnector, RedshiftConnector, SnowflakeConnector, CLIENT_TIMEOUT_GRACE_MS, type Connector } from '../src/index.ts';
 
 // A source that accepts connections and never answers (a stalled server, a dropped
 // route) fails every kind's connection test with error class `timeout` within its limits,
@@ -47,6 +47,7 @@ describe('a source that stops answering', () => {
       timesOut(() => new PostgresConnector({ connectionString: `postgres://u:p@${local}/db`, ...limits }), 3000).then((r) => ({ kind: 'postgres', ...r })),
       timesOut(() => new RedshiftConnector({ connectionString: `postgres://u:p@${local}/db?sslmode=disable`, ...limits }), 3000).then((r) => ({ kind: 'redshift', ...r })),
       timesOut(() => new MySqlConnector({ connectionString: `mysql://u:p@${local}/`, ...limits }), 3000).then((r) => ({ kind: 'mysql', ...r })),
+      timesOut(() => new SqlServerConnector({ host: '127.0.0.1', port, database: 'db', auth: { type: 'sql', user: 'u', password: 'p' }, ...limits }), 3000).then((r) => ({ kind: 'sqlserver', ...r })),
       timesOut(() => new MongoDbConnector({ connectionString: `mongodb://${local}/?directConnection=true`, ...limits }), 3000).then((r) => ({ kind: 'mongodb', ...r })),
       timesOut(() => new ClickHouseConnector({ url: `http://${local}`, user: 'u', password: 'p', statementTimeoutMs: limits.statementTimeoutMs }), http).then((r) => ({ kind: 'clickhouse', ...r })),
       timesOut(() => new SnowflakeConnector({ account: 'acc', user: 'u', warehouse: 'w', auth: { type: 'pat', token: 't' }, baseUrl: `http://${local}`, statementTimeoutMs: limits.statementTimeoutMs }), http).then((r) => ({ kind: 'snowflake', ...r })),
