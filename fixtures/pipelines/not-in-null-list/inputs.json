@@ -1,0 +1,34 @@
+{
+  "streams": {
+    "src.subscriptions": {
+      "pages": [
+        [
+          {
+            "id": "s1",
+            "status": "active"
+          },
+          {
+            "id": "s2",
+            "status": null
+          },
+          {
+            "id": "s3",
+            "status": "canceled"
+          },
+          {
+            "id": "s4",
+            "status": "trialing"
+          },
+          {
+            "id": "s5",
+            "status": null
+          },
+          {
+            "id": "s6",
+            "status": "active"
+          }
+        ]
+      ]
+    }
+  }
+}

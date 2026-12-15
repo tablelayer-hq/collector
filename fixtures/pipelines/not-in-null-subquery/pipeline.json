@@ -1,0 +1,71 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:not_in_null_subquery",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "customers",
+      "op": "fetch",
+      "source": "src",
+      "stream": "customers",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "blocked",
+      "op": "fetch",
+      "source": "src",
+      "stream": "refunds",
+      "columns": {
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "allowed",
+      "op": "filter",
+      "input": "customers",
+      "predicate": {
+        "op": "not_in",
+        "field": "email",
+        "from": {
+          "step": "blocked",
+          "field": "email"
+        }
+      },
+      "nulls": "keep"
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "allowed",
+      "columns": [
+        "id",
+        "email"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

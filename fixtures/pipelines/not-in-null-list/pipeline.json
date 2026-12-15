@@ -1,0 +1,58 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:not_in_null_list",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "subs",
+      "op": "fetch",
+      "source": "src",
+      "stream": "subscriptions",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.status": {
+          "name": "status",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "not_canceled",
+      "op": "filter",
+      "input": "subs",
+      "predicate": {
+        "op": "not_in",
+        "field": "status",
+        "values": [
+          "canceled"
+        ]
+      },
+      "nulls": "drop"
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "not_canceled",
+      "columns": [
+        "id",
+        "status"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

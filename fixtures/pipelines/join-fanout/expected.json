@@ -1,0 +1,72 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:join_fanout@1",
+    "pipelineHash": "sha256:fb43fce9618864384fd0de08742084f43742b96245a55ece1c389c07e107f5b1",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "joined",
+      "guard": "fanout",
+      "code": "duplicate_keys",
+      "message": "fanout: 1 keys repeat on the side declared unique (n:1)"
+    },
+    "warnings": 0,
+    "steps": {
+      "orders": {
+        "op": "fetch",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "customers": {
+        "op": "fetch",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "joined": {
+        "op": "join",
+        "rows_in": 0,
+        "rows_out": 0,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "key_type_mismatches": 0,
+          "duplicate_keys_right": 1
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "fanout": "fail"
+        }
+      }
+    }
+  },
+  "result": null
+}

@@ -1,0 +1,38 @@
+{
+  "streams": {
+    "src.invoices": {
+      "pages": [
+        [
+          {
+            "id": "i1",
+            "customer": "c1",
+            "amount": 100
+          },
+          {
+            "id": "i2",
+            "customer": "c2",
+            "amount": 200
+          }
+        ]
+      ]
+    },
+    "src.customers": {
+      "pages": [
+        [
+          {
+            "id": "c1",
+            "plan": "pro"
+          },
+          {
+            "id": "c1",
+            "plan": "team"
+          },
+          {
+            "id": "c2",
+            "plan": "pro"
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "streams": {
+    "src.charges": {
+      "pages": [
+        [
+          {
+            "id": "ch1",
+            "amount": 1200
+          },
+          {
+            "id": "ch2",
+            "amount": "n/a"
+          },
+          {
+            "id": "ch3",
+            "amount": "300"
+          }
+        ]
+      ]
+    }
+  }
+}

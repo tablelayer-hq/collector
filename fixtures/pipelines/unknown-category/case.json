@@ -1,0 +1,6 @@
+{
+  "description": "status IN ('active','trialing') silently drops past_due. The domain guard reads the values first: one value outside the declared domain (3 rows) fails the run.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

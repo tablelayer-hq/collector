@@ -1,0 +1,85 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:join_key_format",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    },
+    "ic": {
+      "kind": "api",
+      "connector": "intercom"
+    }
+  },
+  "steps": [
+    {
+      "id": "left",
+      "op": "fetch",
+      "source": "src",
+      "stream": "customers",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "right",
+      "op": "fetch",
+      "source": "ic",
+      "stream": "contacts",
+      "columns": {
+        "$.cid": {
+          "name": "cid",
+          "type": "text"
+        },
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "joined",
+      "op": "join",
+      "left": "left",
+      "right": "right",
+      "on": [
+        {
+          "left": "email",
+          "right": "email"
+        }
+      ],
+      "type": "left",
+      "cardinality": "n:1",
+      "keyNulls": "keep",
+      "guards": {
+        "matchRate": {
+          "min": 0.9
+        }
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "joined",
+      "columns": [
+        "id",
+        "cid"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

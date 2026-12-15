@@ -1,0 +1,6 @@
+{
+  "description": "x NOT IN (SELECT y ...) returns no rows when any y is NULL. The runner compiles not_in over another step to an anti-join: NULLs in the list are ignored and counted (list_nulls_ignored), and the result keeps every row that is really not in the list.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

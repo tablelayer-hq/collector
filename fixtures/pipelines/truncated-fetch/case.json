@@ -1,0 +1,6 @@
+{
+  "description": "A rate limit stops the read after the first page. The fetch is incomplete, so the run fails; there is no partial result.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

@@ -1,0 +1,25 @@
+{
+  "streams": {
+    "src.charges": {
+      "pages": [
+        [
+          {
+            "id": "a",
+            "amount": 1000,
+            "currency": "usd"
+          },
+          {
+            "id": "b",
+            "amount": 500,
+            "currency": "jpy"
+          },
+          {
+            "id": "c",
+            "amount": 250,
+            "currency": "usd"
+          }
+        ]
+      ]
+    }
+  }
+}

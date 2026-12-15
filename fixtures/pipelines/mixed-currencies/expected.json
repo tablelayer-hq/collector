@@ -1,0 +1,72 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:mixed_currencies@1",
+    "pipelineHash": "sha256:edf15c028ae2d9136a605aa24247bb3566cb072bdb8b575a2f662380d4e87156",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "total",
+      "guard": "singleCurrency",
+      "code": "mixed_currencies",
+      "message": "singleCurrency: a group sums 2 currencies, add the currency to groupBy"
+    },
+    "warnings": 0,
+    "steps": {
+      "charges": {
+        "op": "fetch",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "major": {
+        "op": "normalize",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "changed_amount_major": 3,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "changed": "pass",
+          "types": "pass"
+        }
+      },
+      "total": {
+        "op": "aggregate",
+        "rows_in": 3,
+        "rows_out": 0,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "groups": 1,
+          "null_revenue": 0,
+          "max_currencies_per_group": 2
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "singleCurrency": "fail"
+        }
+      }
+    }
+  },
+  "result": null
+}

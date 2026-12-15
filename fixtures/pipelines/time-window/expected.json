@@ -1,0 +1,79 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:time_window@1",
+    "pipelineHash": "sha256:21d73170a98c2c02b4db3a327e0f59ddbb38796166f423d6725a6e827cbc72e9",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok",
+    "window": {
+      "from": "2026-11-15T00:00:00.000Z",
+      "to": "2026-12-15T00:00:00.000Z"
+    },
+    "warnings": 0,
+    "steps": {
+      "events": {
+        "op": "fetch",
+        "rows_in": 7,
+        "rows_out": 4,
+        "dropped": {
+          "null_window_field": 1,
+          "out_of_window": 2
+        },
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "window": {
+          "from": "2026-11-15T00:00:00.000Z",
+          "to": "2026-12-15T00:00:00.000Z"
+        },
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 4,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 4,
+      "columns": 1
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "VARCHAR"
+      }
+    ],
+    "rows": [
+      [
+        "e2"
+      ],
+      [
+        "e3"
+      ],
+      [
+        "e4"
+      ],
+      [
+        "e7"
+      ]
+    ]
+  }
+}

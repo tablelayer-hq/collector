@@ -1,0 +1,6 @@
+{
+  "description": "A filter that declares nulls: error fails the run when its predicate meets a NULL.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

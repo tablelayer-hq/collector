@@ -1,0 +1,51 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:deleted_records",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "contacts",
+      "op": "fetch",
+      "source": "src",
+      "stream": "contacts",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      },
+      "guards": {
+        "unique": {
+          "key": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "contacts",
+      "columns": [
+        "id"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

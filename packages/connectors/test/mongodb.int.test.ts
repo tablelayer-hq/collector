@@ -155,4 +155,19 @@ describe('MongoDB connector (real engine)', () => {
       await limited.close();
     }
   });
+
+  it('runs a read-only aggregation for a pipeline query step, capped one above maxRows', async () => {
+    const docs = await connector.readAggregate({ database: 'shop', collection: 'orders', pipeline: [{ $match: { status: 'shipped' } }, { $project: { _id: 0, id: '$_id', amount: 1 } }] }, { maxRows: 10 });
+    expect(docs).toHaveLength(11);
+    expect(Object.keys(docs[0]!).sort()).toEqual(['amount', 'id']);
+  });
+
+  it('refuses write stages and server-side JavaScript before sending anything', async () => {
+    for (const stage of [{ $out: 'x' }, { $merge: { into: 'x' } }, { $match: { $where: 'true' } }, { $addFields: { y: { $function: { body: 'return 1', args: [], lang: 'js' } } } }]) {
+      await expect(connector.readAggregate({ database: 'shop', collection: 'orders', pipeline: [stage] }, { maxRows: 10 })).rejects.toThrow(/not allowed in a pipeline query/);
+    }
+    const client = new MongoClient(base.replace('%s', 'root:rootpw'));
+    expect(await client.db('shop').listCollections({ name: 'x' }).toArray()).toEqual([]);
+    await client.close();
+  });
 });

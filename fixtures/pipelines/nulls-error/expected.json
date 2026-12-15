@@ -1,0 +1,51 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:nulls_error@1",
+    "pipelineHash": "sha256:f84f5691e7dcbd8f55df7aed0131a626738ae270ae84d19f43867c482eaf583e",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "active",
+      "guard": "nulls",
+      "code": "null_predicate",
+      "message": "nulls: 2 rows have a NULL in the predicate"
+    },
+    "warnings": 0,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 6,
+        "rows_out": 6,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "active": {
+        "op": "filter",
+        "rows_in": 6,
+        "rows_out": 0,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "nulls": "fail"
+        }
+      }
+    }
+  },
+  "result": null
+}

@@ -1,0 +1,6 @@
+{
+  "description": "An n:1 join whose right side repeats a key multiplies rows and inflates sums. The fanout guard checks the declared-unique side first and fails.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

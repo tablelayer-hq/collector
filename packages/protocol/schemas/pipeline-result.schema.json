@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "ctx.pipeline-result/1"
+    },
+    "run": {
+      "type": "string"
+    },
+    "pipeline": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "table",
+        "series",
+        "single"
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "run",
+    "pipeline",
+    "format",
+    "columns",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "$id": "https://schemas.invalid/ctx.pipeline-result/1.json",
+  "title": "Pipeline run result"
+}

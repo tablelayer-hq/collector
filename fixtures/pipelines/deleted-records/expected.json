@@ -1,0 +1,67 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:deleted_records@1",
+    "pipelineHash": "sha256:c94ad21d0cbfc0f17263200191fa11e581112f6103bf5a678781c500631e425d",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok",
+    "warnings": 0,
+    "steps": {
+      "contacts": {
+        "op": "fetch",
+        "rows_in": 3,
+        "rows_out": 2,
+        "dropped": {
+          "deleted": 1
+        },
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0,
+          "duplicate_keys": 0,
+          "duplicate_rows": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass",
+          "unique": "pass"
+        }
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 2,
+      "columns": 1
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "VARCHAR"
+      }
+    ],
+    "rows": [
+      [
+        "k1"
+      ],
+      [
+        "k3"
+      ]
+    ]
+  }
+}

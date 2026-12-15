@@ -1,0 +1,86 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:not_in_null_list@1",
+    "pipelineHash": "sha256:4eaf54934898db9a60a16c47031c2a7e16d2caac4cffab4130dad4a3a2a4f26e",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok",
+    "warnings": 0,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 6,
+        "rows_out": 6,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "not_canceled": {
+        "op": "filter",
+        "rows_in": 6,
+        "rows_out": 3,
+        "dropped": {
+          "predicate_false": 1,
+          "null_predicate": 2
+        },
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 3,
+      "columns": 2
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR"
+      }
+    ],
+    "rows": [
+      [
+        "s1",
+        "active"
+      ],
+      [
+        "s4",
+        "trialing"
+      ],
+      [
+        "s6",
+        "active"
+      ]
+    ]
+  }
+}

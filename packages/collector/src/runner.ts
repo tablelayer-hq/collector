@@ -44,6 +44,7 @@ import {
 import { collectorBinary, loadBrand } from '@ctx/brand';
 import type { CollectorConfig, SourceConfig } from './config.ts';
 import type { CredentialStore } from './state.ts';
+import type { PipelineKeyStore } from './pipeline-keys.ts';
 import { buildSnapshot, type BuiltSnapshot } from './payload.ts';
 import { runSampleCheck } from './sample-check.ts';
 import { sourceOrigins } from './origins.ts';
@@ -289,7 +290,14 @@ export async function uploadSnapshot(snapshot: BuiltSnapshot, transport: Transpo
 
 const TASK_TIMEOUTS: Record<string, number> = { 'evidence.join': 120_000, 'validate.sql': 60_000, 'profile.dataset': 300_000, 'publish.metric_view': 180_000, 'check.sample': 180_000 };
 
-export async function executeTask(task: Task, config: CollectorConfig, credentials?: CredentialStore, egress?: EgressLog): Promise<{ status: 'ok' | 'error'; result?: unknown; error?: { code: string; message: string } }> {
+export async function executeTask(task: Task, config: CollectorConfig, credentials?: CredentialStore, egress?: EgressLog, stateDir?: string, pipelineKeys?: PipelineKeyStore): Promise<{ status: 'ok' | 'error'; result?: unknown; error?: { code: string; message: string } }> {
+  // A pipeline reads its own sources and keeps its own time limit (limits.maxSeconds);
+  // the task result is its ledger, and the result stays in this install's destinations.
+  if (task.kind === 'pipeline.run') {
+    if (!stateDir) return { status: 'error', error: { code: 'unsupported', message: 'pipeline runs need the state directory' } };
+    const { executePipelineTask } = await import('./pipelines.ts');
+    return executePipelineTask(task.input, { config, stateDir, ...(credentials ? { credentials } : {}), ...(egress ? { egress } : {}), ...(pipelineKeys ? { keys: pipelineKeys } : {}) });
+  }
   const source = config.sources.find((s) => s.id === task.source);
   if (!source) return { status: 'error', error: { code: 'unknown_source', message: 'source not configured on this collector' } };
   const connector = await openConnector(source, credentials, egress);

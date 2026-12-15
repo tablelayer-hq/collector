@@ -1,0 +1,37 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:truncated_fetch@1",
+    "pipelineHash": "sha256:6c6ef945d2ed74c15cede769e4137113ac58e7d215aac316bea821cf6451de8a",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "subs",
+      "guard": "completeness",
+      "code": "rate_limited",
+      "message": "completeness: the stream stopped after 1 pages (rate_limited)"
+    },
+    "warnings": 0,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 0,
+        "rows_out": 0,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "records_read": 2
+        },
+        "ratios": {},
+        "complete": false,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "fail"
+        }
+      }
+    }
+  },
+  "result": null
+}

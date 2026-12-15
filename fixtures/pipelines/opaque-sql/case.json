@@ -1,0 +1,6 @@
+{
+  "description": "An opaque sql step is counted but not proved: rows in and out are recorded, conservation is unverifiable and the run is unverified.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

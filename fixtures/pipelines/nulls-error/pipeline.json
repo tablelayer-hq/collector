@@ -1,0 +1,55 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:nulls_error",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "subs",
+      "op": "fetch",
+      "source": "src",
+      "stream": "subscriptions",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.status": {
+          "name": "status",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "active",
+      "op": "filter",
+      "input": "subs",
+      "predicate": {
+        "op": "=",
+        "field": "status",
+        "value": "active"
+      },
+      "nulls": "error"
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "active",
+      "columns": [
+        "id"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

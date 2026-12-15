@@ -1,0 +1,24 @@
+{
+  "streams": {
+    "src.contacts": {
+      "deleted": "deleted",
+      "pages": [
+        [
+          {
+            "id": "k1",
+            "email": "a@x.com"
+          },
+          {
+            "id": "k2",
+            "email": "b@x.com",
+            "deleted": true
+          },
+          {
+            "id": "k3",
+            "email": "c@x.com"
+          }
+        ]
+      ]
+    }
+  }
+}

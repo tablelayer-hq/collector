@@ -1,0 +1,6 @@
+{
+  "description": "TRY_CAST turns 'n/a' into NULL and a later step drops it. Casts are counted: with a types guard the run fails on the first failed cast.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

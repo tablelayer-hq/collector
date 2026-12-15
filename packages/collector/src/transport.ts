@@ -1,14 +1,14 @@
 import { mkdir, open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { EffectivePolicy, validatePart } from '@ctx/policy';
-import { sha256Hex, signRequest } from '@ctx/protocol';
+import { PIPELINE_RESULT_SCHEMA, PIPELINE_RUN_SCHEMA, PipelineRunLedger, sha256Hex, signRequest } from '@ctx/protocol';
 import { decodePart } from './payload.ts';
 
 // The single choke point for egress. Every outbound request goes
 // through send(): re-validate the body, hash it, append to the egress log and
 // fsync, and only then send. If the log append fails, nothing is sent.
 
-export type EgressKind = 'register' | 'config' | 'manifest' | 'part' | 'complete' | 'tasks' | 'task_result' | 'heartbeat' | 'egress_records';
+export type EgressKind = 'register' | 'config' | 'manifest' | 'part' | 'complete' | 'tasks' | 'task_result' | 'heartbeat' | 'egress_records' | 'pipeline_keys';
 
 export interface EgressEntry {
   ts: string;
@@ -88,14 +88,37 @@ export interface Transport {
   send(kind: EgressKind, method: string, path: string, body: Uint8Array | null, opts?: { ref?: string; contentType?: string }): Promise<{ status: number; json: unknown }>;
 }
 
+/**
+ * A pipeline result (metric values) aimed at a host that is not one of this install's
+ * result destinations (rule R12: results stay in the customer's perimeter).
+ */
+export class ResultEgressError extends Error {}
+
 interface Guard {
   policy: EffectivePolicy;
+  /** Origins of configured result destinations; the control plane is never one. */
+  resultOrigins?: readonly string[];
 }
 
-function guardBody(kind: EgressKind, body: Uint8Array | null, guard: Guard): void {
-  if (kind === 'part' && body) {
-    const violations = validatePart(decodePart(body), guard.policy);
+const RESULT_MARKER = Buffer.from(PIPELINE_RESULT_SCHEMA);
+
+function guardBody(kind: EgressKind, body: Uint8Array | null, guard: Guard, origin: string | null): void {
+  if (!body) return;
+  if (kind === 'part') {
+    const part = decodePart(body);
+    const violations = validatePart(part, guard.policy);
     if (violations.length > 0) throw new PolicyViolationError(violations);
+    if (JSON.stringify(part).includes(PIPELINE_RESULT_SCHEMA)) throw new ResultEgressError('refusing to send a pipeline result to the control plane');
+  }
+  // Results carry their schema id; no body that does may leave for a host outside the
+  // local destinations, whatever its kind.
+  if (Buffer.from(body).includes(RESULT_MARKER) && !(origin && guard.resultOrigins?.includes(origin))) {
+    throw new ResultEgressError(`refusing to send a pipeline result to ${origin ?? 'a non-local host'}; results go only to local destinations`);
+  }
+  // A pipeline task result must be a ledger and nothing more: counts and guard outcomes.
+  if (kind === 'task_result') {
+    const result = (JSON.parse(Buffer.from(body).toString('utf8')) as { result?: { schema?: unknown } }).result;
+    if (result?.schema === PIPELINE_RUN_SCHEMA && !PipelineRunLedger.safeParse(result).success) throw new ResultEgressError('refusing a pipeline ledger that does not match its schema');
   }
 }
 
@@ -137,9 +160,9 @@ export class HttpTransport implements Transport {
    * Each attempt is signed afresh and logged as its own egress entry.
    */
   async send(kind: EgressKind, method: string, path: string, body: Uint8Array | null, extra: { ref?: string; contentType?: string } = {}) {
-    guardBody(kind, body, this.opts.guard);
     const url = new URL(path, this.opts.baseUrl);
     if (url.origin !== this.origin) throw new Error('refusing request to a different host');
+    guardBody(kind, body, this.opts.guard, url.origin);
     const retries = this.opts.retries ?? 3;
     const sleep = this.opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     for (let attempt = 0; ; attempt++) {
@@ -211,7 +234,7 @@ export class FileTransport implements Transport {
   }
 
   async send(kind: EgressKind, method: string, path: string, body: Uint8Array | null, extra: { ref?: string } = {}) {
-    guardBody(kind, body, this.guard);
+    guardBody(kind, body, this.guard, null);
     const bytes = body ?? new Uint8Array();
     await this.egress.append({ ts: new Date().toISOString(), method, path, sha256: sha256Hex(bytes), bytes: bytes.byteLength, kind, ...(extra.ref ? { ref: extra.ref } : {}), dryRun: true });
     await mkdir(this.dir, { recursive: true });

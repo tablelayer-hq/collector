@@ -1,0 +1,106 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:not_in_null_subquery@1",
+    "pipelineHash": "sha256:a8a92f07712a79409c6c5766650ae6c06dad23131562a7b608346b0abc979b8e",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok",
+    "warnings": 0,
+    "steps": {
+      "customers": {
+        "op": "fetch",
+        "rows_in": 4,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "blocked": {
+        "op": "fetch",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "allowed": {
+        "op": "filter",
+        "rows_in": 4,
+        "rows_out": 3,
+        "dropped": {
+          "predicate_false": 1
+        },
+        "added": {},
+        "counts": {
+          "list_nulls_ignored": 1,
+          "kept_null_predicate": 1
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 3,
+      "columns": 2
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR"
+      }
+    ],
+    "rows": [
+      [
+        "c1",
+        "a@x.com"
+      ],
+      [
+        "c3",
+        null
+      ],
+      [
+        "c4",
+        "d@x.com"
+      ]
+    ]
+  }
+}

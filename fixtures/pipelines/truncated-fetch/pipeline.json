@@ -1,0 +1,43 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:truncated_fetch",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "subs",
+      "op": "fetch",
+      "source": "src",
+      "stream": "subscriptions",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        }
+      },
+      "guards": {
+        "completeness": {}
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "subs",
+      "columns": [
+        "id"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

@@ -366,6 +366,22 @@ export class MongoDbConnector implements Connector {
   }
 
   /**
+   * Runs a read-only aggregation for a pipeline `query` step, with the source's
+   * `maxTimeMS` and a cap one above `maxRows`. Stages and operators that write or run
+   * server-side JavaScript are refused.
+   */
+  async readAggregate(input: { database?: string | undefined; collection: string; pipeline: Document[] }, options: { maxRows: number }): Promise<Document[]> {
+    const banned = findBannedMongoOperator(input.pipeline);
+    if (banned) throw Object.assign(new Error(`aggregation operator ${banned} is not allowed in a pipeline query`), { code: 'unsupported' });
+    const client = await this.connect();
+    const db = input.database ? client.db(input.database) : client.db();
+    return db
+      .collection(input.collection)
+      .aggregate([...input.pipeline, { $limit: Math.floor(options.maxRows) + 1 }], { maxTimeMS: this.timeoutMs, allowDiskUse: false })
+      .toArray();
+  }
+
+  /**
    * Containment of left values in right, by aggregation: a seeded, hash-ordered
    * sample of distinct left keys is matched against the right collection.
    */
@@ -420,4 +436,23 @@ export class MongoDbConnector implements Connector {
       quality: head.length === 0 && lDistinct <= n ? 'exact' : 'sampled',
     };
   }
+}
+
+const BANNED_MONGO_OPERATORS = new Set(['$out', '$merge', '$function', '$accumulator', '$where']);
+
+/** The first write stage or server-side JavaScript operator anywhere in an aggregation, if any. */
+export function findBannedMongoOperator(value: unknown): string | null {
+  if (Array.isArray(value)) {
+    for (const v of value) {
+      const hit = findBannedMongoOperator(v);
+      if (hit) return hit;
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      if (BANNED_MONGO_OPERATORS.has(k)) return k;
+      const hit = findBannedMongoOperator(v);
+      if (hit) return hit;
+    }
+  }
+  return null;
 }

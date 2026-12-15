@@ -1,0 +1,6 @@
+{
+  "description": "Keys that differ by case, spaces or type ('ABC@x.com ' vs 'abc@x.com') miss in a plain join. The ledger counts them as type_mismatch_suspected and matchRate fails.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

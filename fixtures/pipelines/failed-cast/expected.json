@@ -1,0 +1,38 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:failed_cast@1",
+    "pipelineHash": "sha256:f6ece197b4fa1a60d0c40ff3e35bd356e2f5f56fa9e9a1269e3fee848fae1600",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "charges",
+      "guard": "types",
+      "code": "failed_casts",
+      "message": "types: 1 values did not convert"
+    },
+    "warnings": 0,
+    "steps": {
+      "charges": {
+        "op": "fetch",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 1
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "fail"
+        }
+      }
+    }
+  },
+  "result": null
+}

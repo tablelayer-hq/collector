@@ -1,0 +1,6 @@
+{
+  "description": "The window is half-open [from, to) in UTC: the first instant is in, the end is out, Unix seconds and offsets are read as instants, and a missing timestamp is counted (null_window_field), not silently dropped.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

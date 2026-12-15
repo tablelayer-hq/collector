@@ -358,6 +358,31 @@ export class PostgresConnector implements Connector {
     };
   }
 
+  /**
+   * Runs one read-only SELECT for a pipeline `query` step: a read-only transaction,
+   * the source's statement timeout, the extended protocol (exactly one statement) and
+   * a row cap one above `maxRows`, so the caller can tell the cap was reached.
+   */
+  async readQuery(sql: string, params: unknown[], options: { maxRows: number }): Promise<{ columns: string[]; rows: Array<Record<string, unknown>> }> {
+    const client = await this.pool.connect();
+    let failed: Error | undefined;
+    try {
+      await client.query('BEGIN READ ONLY');
+      await client.query(`SET LOCAL statement_timeout = ${Math.floor(this.timeoutMs)}`);
+      const text = `SELECT * FROM (${sql.replace(/;\s*$/, '')}) AS pipeline_query LIMIT ${Math.floor(options.maxRows) + 1}`;
+      // (queryMode is supported at runtime but missing from pg's types, hence the variable.)
+      const query = { text, values: params, queryMode: 'extended' as const };
+      const res = await client.query<Record<string, unknown>>(query);
+      return { columns: res.fields.map((f) => f.name), rows: res.rows };
+    } catch (err) {
+      failed = err as Error;
+      throw err;
+    } finally {
+      await client.query('ROLLBACK').catch((err: Error) => (failed ??= err));
+      client.release(failed);
+    }
+  }
+
   async validateSql(sql: string, timeoutMs: number): Promise<SqlValidation> {
     let client: pg.PoolClient | undefined;
     let failed: Error | undefined;

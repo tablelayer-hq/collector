@@ -1,0 +1,30 @@
+{
+  "streams": {
+    "src.charges": {
+      "pages": [
+        [
+          {
+            "id": "a",
+            "plan": "pro",
+            "amount": 100
+          },
+          {
+            "id": "b",
+            "plan": "pro",
+            "amount": null
+          },
+          {
+            "id": "c",
+            "plan": null,
+            "amount": 50
+          },
+          {
+            "id": "d",
+            "plan": "team",
+            "amount": 300
+          }
+        ]
+      ]
+    }
+  }
+}

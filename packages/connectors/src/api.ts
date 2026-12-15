@@ -125,6 +125,20 @@ export class ApiConnector implements Connector {
     return this.sample(def, stream, Math.min(max, API_SAMPLE_MAX));
   }
 
+  /**
+   * Reads a whole stream for a pipeline `fetch` step, page by page, with each
+   * provider record kept as mapped. A read that stops early (rate limit, page cap,
+   * network) throws: a partial stream is never returned as complete.
+   */
+  async *readRaw(stream: string, options: { signal?: AbortSignal } = {}): AsyncIterable<{ records: Array<{ raw: unknown; deleted: boolean }> }> {
+    const def = await this.def();
+    const all = await this.runtime.streams(def, await this.connection());
+    if (!all[stream]) throw Object.assign(new Error(`unknown stream ${stream}`), { code: 'unknown_object' });
+    for await (const batch of this.runtime.read(def, await this.connection(), stream, {}, { full: true, raw: true, ...(options.signal ? { signal: options.signal } : {}) })) {
+      yield { records: batch.records.map((r) => ({ raw: r.raw, deleted: r.deleted === true })) };
+    }
+  }
+
   async test(): Promise<TestReport> {
     try {
       const def = await this.def();

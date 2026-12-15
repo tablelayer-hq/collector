@@ -1,0 +1,108 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:aggregate_nulls@1",
+    "pipelineHash": "sha256:4e850cd42cabd0d98cb89105c74eaad63054dbc9d90f66d4082993c6af717bc6",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok_with_warnings",
+    "warnings": 1,
+    "steps": {
+      "charges": {
+        "op": "fetch",
+        "rows_in": 4,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "by_plan": {
+        "op": "aggregate",
+        "rows_in": 4,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "groups": 3,
+          "null_total": 1,
+          "null_avg": 1,
+          "totals_mismatched": 0
+        },
+        "ratios": {
+          "null_share_max": 0.25
+        },
+        "conservation": "holds",
+        "guards": {
+          "nullMeasures": "warn",
+          "totalsMatch": "pass"
+        },
+        "warning": "nullMeasures: 0.250 of inputs are NULL"
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 3,
+        "rows_out": 3,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 3,
+      "columns": 4
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "plan",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "n",
+        "type": "BIGINT"
+      },
+      {
+        "name": "total",
+        "type": "HUGEINT"
+      },
+      {
+        "name": "avg",
+        "type": "DOUBLE"
+      }
+    ],
+    "rows": [
+      [
+        "none",
+        1,
+        50,
+        50
+      ],
+      [
+        "pro",
+        2,
+        100,
+        100
+      ],
+      [
+        "team",
+        1,
+        300,
+        300
+      ]
+    ]
+  }
+}

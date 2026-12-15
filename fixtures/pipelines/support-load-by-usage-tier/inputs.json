@@ -1,0 +1,2023 @@
+{
+ "streams": {
+  "stripe.subscriptions": {
+   "pages": [
+    [
+     {
+      "id": "sub_01",
+      "object": "subscription",
+      "customer": "cus_01",
+      "status": "active",
+      "created": 1751328060
+     },
+     {
+      "id": "sub_02",
+      "object": "subscription",
+      "customer": "cus_02",
+      "status": "active",
+      "created": 1751328120
+     },
+     {
+      "id": "sub_03",
+      "object": "subscription",
+      "customer": "cus_03",
+      "status": "active",
+      "created": 1751328180
+     },
+     {
+      "id": "sub_04",
+      "object": "subscription",
+      "customer": "cus_04",
+      "status": "active",
+      "created": 1751328240
+     },
+     {
+      "id": "sub_05",
+      "object": "subscription",
+      "customer": "cus_05",
+      "status": "active",
+      "created": 1751328300
+     },
+     {
+      "id": "sub_06",
+      "object": "subscription",
+      "customer": "cus_06",
+      "status": "active",
+      "created": 1751328360
+     },
+     {
+      "id": "sub_07",
+      "object": "subscription",
+      "customer": "cus_07",
+      "status": "past_due",
+      "created": 1751328420
+     },
+     {
+      "id": "sub_08",
+      "object": "subscription",
+      "customer": "cus_08",
+      "status": "trialing",
+      "created": 1751328480
+     },
+     {
+      "id": "sub_09",
+      "object": "subscription",
+      "customer": "cus_09",
+      "status": "canceled",
+      "created": 1751328540
+     },
+     {
+      "id": "sub_10",
+      "object": "subscription",
+      "customer": "cus_10",
+      "status": "incomplete",
+      "created": 1751328600
+     },
+     {
+      "id": "sub_11",
+      "object": "subscription",
+      "customer": "cus_11",
+      "status": "active",
+      "created": 1751328660
+     },
+     {
+      "id": "sub_12",
+      "object": "subscription",
+      "customer": "cus_12",
+      "status": "active",
+      "created": 1751328720
+     },
+     {
+      "id": "sub_13",
+      "object": "subscription",
+      "customer": "cus_13",
+      "status": "active",
+      "created": 1751328780
+     },
+     {
+      "id": "sub_14",
+      "object": "subscription",
+      "customer": "cus_14",
+      "status": "active",
+      "created": 1751328840
+     },
+     {
+      "id": "sub_15",
+      "object": "subscription",
+      "customer": "cus_15",
+      "status": "active",
+      "created": 1751328900
+     }
+    ],
+    [
+     {
+      "id": "sub_16",
+      "object": "subscription",
+      "customer": "cus_16",
+      "status": "active",
+      "created": 1751328960
+     },
+     {
+      "id": "sub_17",
+      "object": "subscription",
+      "customer": "cus_17",
+      "status": "past_due",
+      "created": 1751329020
+     },
+     {
+      "id": "sub_18",
+      "object": "subscription",
+      "customer": "cus_18",
+      "status": "trialing",
+      "created": 1751329080
+     },
+     {
+      "id": "sub_19",
+      "object": "subscription",
+      "customer": "cus_19",
+      "status": "canceled",
+      "created": 1751329140
+     },
+     {
+      "id": "sub_20",
+      "object": "subscription",
+      "customer": "cus_20",
+      "status": "incomplete",
+      "created": 1751329200
+     },
+     {
+      "id": "sub_21",
+      "object": "subscription",
+      "customer": "cus_21",
+      "status": "active",
+      "created": 1751329260
+     },
+     {
+      "id": "sub_22",
+      "object": "subscription",
+      "customer": "cus_22",
+      "status": "active",
+      "created": 1751329320
+     },
+     {
+      "id": "sub_23",
+      "object": "subscription",
+      "customer": "cus_23",
+      "status": "active",
+      "created": 1751329380
+     },
+     {
+      "id": "sub_24",
+      "object": "subscription",
+      "customer": "cus_24",
+      "status": "active",
+      "created": 1751329440
+     },
+     {
+      "id": "sub_25",
+      "object": "subscription",
+      "customer": "cus_25",
+      "status": "active",
+      "created": 1751329500
+     },
+     {
+      "id": "sub_26",
+      "object": "subscription",
+      "customer": "cus_26",
+      "status": "active",
+      "created": 1751329560
+     },
+     {
+      "id": "sub_27",
+      "object": "subscription",
+      "customer": "cus_27",
+      "status": "past_due",
+      "created": 1751329620
+     },
+     {
+      "id": "sub_28",
+      "object": "subscription",
+      "customer": "cus_28",
+      "status": "trialing",
+      "created": 1751329680
+     },
+     {
+      "id": "sub_29",
+      "object": "subscription",
+      "customer": "cus_29",
+      "status": "canceled",
+      "created": 1751329740
+     },
+     {
+      "id": "sub_30",
+      "object": "subscription",
+      "customer": "cus_30",
+      "status": "incomplete",
+      "created": 1751329800
+     }
+    ],
+    [
+     {
+      "id": "sub_31",
+      "object": "subscription",
+      "customer": "cus_31",
+      "status": "active",
+      "created": 1751329860
+     },
+     {
+      "id": "sub_32",
+      "object": "subscription",
+      "customer": "cus_32",
+      "status": "active",
+      "created": 1751329920
+     },
+     {
+      "id": "sub_33",
+      "object": "subscription",
+      "customer": "cus_33",
+      "status": "active",
+      "created": 1751329980
+     },
+     {
+      "id": "sub_34",
+      "object": "subscription",
+      "customer": "cus_34",
+      "status": "active",
+      "created": 1751330040
+     },
+     {
+      "id": "sub_35",
+      "object": "subscription",
+      "customer": "cus_35",
+      "status": "active",
+      "created": 1751330100
+     },
+     {
+      "id": "sub_36",
+      "object": "subscription",
+      "customer": "cus_36",
+      "status": "active",
+      "created": 1751330160
+     },
+     {
+      "id": "sub_37",
+      "object": "subscription",
+      "customer": "cus_37",
+      "status": "past_due",
+      "created": 1751330220
+     },
+     {
+      "id": "sub_38",
+      "object": "subscription",
+      "customer": "cus_38",
+      "status": "trialing",
+      "created": 1751330280
+     },
+     {
+      "id": "sub_39",
+      "object": "subscription",
+      "customer": "cus_39",
+      "status": "canceled",
+      "created": 1751330340
+     },
+     {
+      "id": "sub_40",
+      "object": "subscription",
+      "customer": "cus_40",
+      "status": "incomplete",
+      "created": 1751330400
+     }
+    ]
+   ]
+  },
+  "stripe.customers": {
+   "pages": [
+    [
+     {
+      "id": "cus_01",
+      "object": "customer",
+      "email": "user1@example.com",
+      "created": 1748739600,
+      "metadata": {
+       "account_id": "acc_1"
+      }
+     },
+     {
+      "id": "cus_02",
+      "object": "customer",
+      "email": "user2@example.com",
+      "created": 1748743200,
+      "metadata": {
+       "account_id": "acc_2"
+      }
+     },
+     {
+      "id": "cus_03",
+      "object": "customer",
+      "email": "USER3@EXAMPLE.COM",
+      "created": 1748746800,
+      "metadata": {
+       "account_id": "acc_3"
+      }
+     },
+     {
+      "id": "cus_04",
+      "object": "customer",
+      "email": " user4@example.com ",
+      "created": 1748750400,
+      "metadata": {
+       "account_id": "acc_4"
+      }
+     },
+     {
+      "id": "cus_05",
+      "object": "customer",
+      "email": "user5@example.com",
+      "created": 1748754000,
+      "metadata": {
+       "account_id": "acc_5"
+      }
+     },
+     {
+      "id": "cus_06",
+      "object": "customer",
+      "email": "USER6@EXAMPLE.COM",
+      "created": 1748757600,
+      "metadata": {
+       "account_id": "acc_6"
+      }
+     },
+     {
+      "id": "cus_07",
+      "object": "customer",
+      "email": "user7@example.com",
+      "created": 1748761200,
+      "metadata": {
+       "account_id": "acc_7"
+      }
+     },
+     {
+      "id": "cus_08",
+      "object": "customer",
+      "email": " user8@example.com ",
+      "created": 1748764800,
+      "metadata": {
+       "account_id": "acc_8"
+      }
+     },
+     {
+      "id": "cus_09",
+      "object": "customer",
+      "email": "USER9@EXAMPLE.COM",
+      "created": 1748768400,
+      "metadata": {
+       "account_id": "acc_9"
+      }
+     },
+     {
+      "id": "cus_10",
+      "object": "customer",
+      "email": "user10@example.com",
+      "created": 1748772000,
+      "metadata": {
+       "account_id": "acc_10"
+      }
+     },
+     {
+      "id": "cus_11",
+      "object": "customer",
+      "email": "user11@example.com",
+      "created": 1748775600,
+      "metadata": {
+       "account_id": "acc_11"
+      }
+     },
+     {
+      "id": "cus_12",
+      "object": "customer",
+      "email": " USER12@EXAMPLE.COM ",
+      "created": 1748779200,
+      "metadata": {
+       "account_id": "acc_12"
+      }
+     },
+     {
+      "id": "cus_13",
+      "object": "customer",
+      "email": "user13@example.com",
+      "created": 1748782800,
+      "metadata": {
+       "account_id": "acc_13"
+      }
+     },
+     {
+      "id": "cus_14",
+      "object": "customer",
+      "email": "user14@example.com",
+      "created": 1748786400,
+      "metadata": {
+       "account_id": "acc_14"
+      }
+     },
+     {
+      "id": "cus_15",
+      "object": "customer",
+      "email": "USER15@EXAMPLE.COM",
+      "created": 1748790000,
+      "metadata": {
+       "account_id": "acc_15"
+      }
+     }
+    ],
+    [
+     {
+      "id": "cus_16",
+      "object": "customer",
+      "email": " user16@example.com ",
+      "created": 1748793600,
+      "metadata": {
+       "account_id": "acc_16"
+      }
+     },
+     {
+      "id": "cus_17",
+      "object": "customer",
+      "email": "user17@example.com",
+      "created": 1748797200,
+      "metadata": {
+       "account_id": "acc_17"
+      }
+     },
+     {
+      "id": "cus_18",
+      "object": "customer",
+      "email": "USER18@EXAMPLE.COM",
+      "created": 1748800800,
+      "metadata": {
+       "account_id": "acc_18"
+      }
+     },
+     {
+      "id": "cus_19",
+      "object": "customer",
+      "email": "user19@example.com",
+      "created": 1748804400,
+      "metadata": {
+       "account_id": "acc_19"
+      }
+     },
+     {
+      "id": "cus_20",
+      "object": "customer",
+      "email": " user20@example.com ",
+      "created": 1748808000,
+      "metadata": {
+       "account_id": "acc_20"
+      }
+     },
+     {
+      "id": "cus_21",
+      "object": "customer",
+      "email": "USER21@EXAMPLE.COM",
+      "created": 1748811600,
+      "metadata": {
+       "account_id": "acc_21"
+      }
+     },
+     {
+      "id": "cus_22",
+      "object": "customer",
+      "email": "user22@example.com",
+      "created": 1748815200,
+      "metadata": {
+       "account_id": "acc_22"
+      }
+     },
+     {
+      "id": "cus_23",
+      "object": "customer",
+      "email": "user23@example.com",
+      "created": 1748818800,
+      "metadata": {
+       "account_id": "acc_23"
+      }
+     },
+     {
+      "id": "cus_24",
+      "object": "customer",
+      "email": " USER24@EXAMPLE.COM ",
+      "created": 1748822400,
+      "metadata": {
+       "account_id": "acc_24"
+      }
+     },
+     {
+      "id": "cus_25",
+      "object": "customer",
+      "email": "user25@example.com",
+      "created": 1748826000,
+      "metadata": {
+       "account_id": "acc_25"
+      }
+     },
+     {
+      "id": "cus_26",
+      "object": "customer",
+      "email": "user26@example.com",
+      "created": 1748829600,
+      "metadata": {
+       "account_id": "acc_26"
+      }
+     },
+     {
+      "id": "cus_27",
+      "object": "customer",
+      "email": "USER27@EXAMPLE.COM",
+      "created": 1748833200,
+      "metadata": {
+       "account_id": "acc_27"
+      }
+     },
+     {
+      "id": "cus_28",
+      "object": "customer",
+      "email": " user28@example.com ",
+      "created": 1748836800,
+      "metadata": {
+       "account_id": "acc_28"
+      }
+     },
+     {
+      "id": "cus_29",
+      "object": "customer",
+      "email": "user29@example.com",
+      "created": 1748840400,
+      "metadata": {
+       "account_id": "acc_29"
+      }
+     },
+     {
+      "id": "cus_30",
+      "object": "customer",
+      "email": "USER30@EXAMPLE.COM",
+      "created": 1748844000,
+      "metadata": {
+       "account_id": "acc_30"
+      }
+     }
+    ],
+    [
+     {
+      "id": "cus_31",
+      "object": "customer",
+      "email": "user31@example.com",
+      "created": 1748847600,
+      "metadata": {
+       "account_id": "acc_31"
+      }
+     },
+     {
+      "id": "cus_32",
+      "object": "customer",
+      "email": " user32@example.com ",
+      "created": 1748851200,
+      "metadata": {
+       "account_id": "acc_32"
+      }
+     },
+     {
+      "id": "cus_33",
+      "object": "customer",
+      "email": "USER33@EXAMPLE.COM",
+      "created": 1748854800,
+      "metadata": {
+       "account_id": "acc_33"
+      }
+     },
+     {
+      "id": "cus_34",
+      "object": "customer",
+      "email": "user34@example.com",
+      "created": 1748858400,
+      "metadata": {
+       "account_id": "acc_34"
+      }
+     },
+     {
+      "id": "cus_35",
+      "object": "customer",
+      "email": "user35@example.com",
+      "created": 1748862000,
+      "metadata": {
+       "account_id": "acc_35"
+      }
+     },
+     {
+      "id": "cus_36",
+      "object": "customer",
+      "email": " USER36@EXAMPLE.COM ",
+      "created": 1748865600,
+      "metadata": {
+       "account_id": "acc_36"
+      }
+     },
+     {
+      "id": "cus_37",
+      "object": "customer",
+      "email": "user37@example.com",
+      "created": 1748869200,
+      "metadata": {
+       "account_id": "acc_37"
+      }
+     },
+     {
+      "id": "cus_38",
+      "object": "customer",
+      "email": "user38@example.com",
+      "created": 1748872800,
+      "metadata": {
+       "account_id": "acc_38"
+      }
+     },
+     {
+      "id": "cus_39",
+      "object": "customer",
+      "email": "USER39@EXAMPLE.COM",
+      "created": 1748876400,
+      "metadata": {
+       "account_id": "acc_39"
+      }
+     },
+     {
+      "id": "cus_40",
+      "object": "customer",
+      "email": " user40@example.com ",
+      "created": 1748880000,
+      "metadata": {}
+     }
+    ]
+   ]
+  },
+  "intercom.contacts": {
+   "pages": [
+    [
+     {
+      "type": "contact",
+      "id": "ct_01",
+      "email": "user1@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_02",
+      "email": "user2@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_03",
+      "email": "user3@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_04",
+      "email": "user4@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_05",
+      "email": "user5@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_06",
+      "email": "USER6@EXAMPLE.COM"
+     },
+     {
+      "type": "contact",
+      "id": "ct_07",
+      "email": "user7@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_08",
+      "email": "user8@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_09",
+      "email": "user9@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_10",
+      "email": "user10@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_11",
+      "email": "user11@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_12",
+      "email": "USER12@EXAMPLE.COM"
+     },
+     {
+      "type": "contact",
+      "id": "ct_13",
+      "email": "user13@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_14",
+      "email": "user14@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_15",
+      "email": "user15@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_16",
+      "email": "user16@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_17",
+      "email": "user17@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_18",
+      "email": "USER18@EXAMPLE.COM"
+     },
+     {
+      "type": "contact",
+      "id": "ct_19",
+      "email": "user19@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_20",
+      "email": "user20@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_21",
+      "email": "user21@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_22",
+      "email": "user22@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_23",
+      "email": "user23@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_24",
+      "email": "USER24@EXAMPLE.COM"
+     },
+     {
+      "type": "contact",
+      "id": "ct_25",
+      "email": "user25@example.com"
+     }
+    ],
+    [
+     {
+      "type": "contact",
+      "id": "ct_26",
+      "email": "user26@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_27",
+      "email": "user27@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_28",
+      "email": "user28@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_29",
+      "email": "user29@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_30",
+      "email": "USER30@EXAMPLE.COM"
+     },
+     {
+      "type": "contact",
+      "id": "ct_31",
+      "email": "user31@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_32",
+      "email": "user32@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_33",
+      "email": "user33@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_34",
+      "email": "user34@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_35",
+      "email": "user35@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_36",
+      "email": "USER36@EXAMPLE.COM"
+     },
+     {
+      "type": "contact",
+      "id": "ct_37",
+      "email": "user37@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_38",
+      "email": "user38@example.com"
+     },
+     {
+      "type": "contact",
+      "id": "ct_90",
+      "email": null
+     },
+     {
+      "type": "contact",
+      "id": "ct_91",
+      "email": "stranger@example.com"
+     }
+    ]
+   ]
+  },
+  "intercom.conversations": {
+   "pages": [
+    [
+     {
+      "type": "conversation",
+      "id": "conv_001",
+      "created_at": 1794823200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_01"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_002",
+      "created_at": 1794859200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_02"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_003",
+      "created_at": 1794895200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_03"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_004",
+      "created_at": 1794931200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_04"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_005",
+      "created_at": 1794967200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_05"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_006",
+      "created_at": 1795003200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_06"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_007",
+      "created_at": 1795039200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_07"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_008",
+      "created_at": 1795075200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_08"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_009",
+      "created_at": 1795111200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_09"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_010",
+      "created_at": 1795147200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_10"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_011",
+      "created_at": 1795183200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_11"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_012",
+      "created_at": 1795219200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_12"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_013",
+      "created_at": 1795255200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_13"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_014",
+      "created_at": 1795291200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_14"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_015",
+      "created_at": 1795327200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_15"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_016",
+      "created_at": 1795363200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_16"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_017",
+      "created_at": 1795399200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_17"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_018",
+      "created_at": 1795435200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_18"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_019",
+      "created_at": 1795471200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_19"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_020",
+      "created_at": 1795507200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_20"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_021",
+      "created_at": 1795543200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_21"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_022",
+      "created_at": 1795579200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_22"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_023",
+      "created_at": 1795615200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_23"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_024",
+      "created_at": 1795651200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_24"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_025",
+      "created_at": 1795687200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_25"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_026",
+      "created_at": 1795723200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_26"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_027",
+      "created_at": 1795759200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_27"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_028",
+      "created_at": 1795795200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_28"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_029",
+      "created_at": 1795831200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_29"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_030",
+      "created_at": 1795867200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_30"
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "type": "conversation",
+      "id": "conv_031",
+      "created_at": 1795903200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_31"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_032",
+      "created_at": 1795939200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_32"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_033",
+      "created_at": 1795975200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_33"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_034",
+      "created_at": 1796011200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_34"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_035",
+      "created_at": 1796047200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_35"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_036",
+      "created_at": 1796083200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_36"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_037",
+      "created_at": 1796119200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_37"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_038",
+      "created_at": 1796155200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_38"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_039",
+      "created_at": 1796191200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_01"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_040",
+      "created_at": 1796227200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_02"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_041",
+      "created_at": 1796263200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_03"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_042",
+      "created_at": 1796299200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_04"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_043",
+      "created_at": 1796335200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_05"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_044",
+      "created_at": 1796371200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_06"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_045",
+      "created_at": 1796407200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_07"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_046",
+      "created_at": 1796443200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_08"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_047",
+      "created_at": 1796479200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_09"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_048",
+      "created_at": 1796515200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_10"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_049",
+      "created_at": 1796551200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_11"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_050",
+      "created_at": 1796587200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_12"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_051",
+      "created_at": 1796623200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_13"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_052",
+      "created_at": 1796659200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_14"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_053",
+      "created_at": 1796695200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_15"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_054",
+      "created_at": 1796731200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_16"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_055",
+      "created_at": 1796767200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_17"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_056",
+      "created_at": 1796803200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_18"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_057",
+      "created_at": 1796839200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_19"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_058",
+      "created_at": 1796875200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_20"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_059",
+      "created_at": 1796911200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_21"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_060",
+      "created_at": 1796947200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_22"
+        }
+       ]
+      }
+     }
+    ],
+    [
+     {
+      "type": "conversation",
+      "id": "conv_061",
+      "created_at": 1796983200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_23"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_062",
+      "created_at": 1797019200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_24"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_063",
+      "created_at": 1797055200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_25"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_064",
+      "created_at": 1797091200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_26"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_065",
+      "created_at": 1797127200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_27"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_066",
+      "created_at": 1797163200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_28"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_067",
+      "created_at": 1794700799,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_05"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_068",
+      "created_at": 1797292800,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_06"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_069",
+      "created_at": 1794828200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": []
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_070",
+      "created_at": 1794829200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_90"
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation",
+      "id": "conv_071",
+      "created_at": 1794830200,
+      "contacts": {
+       "type": "contact.list",
+       "contacts": [
+        {
+         "type": "contact",
+         "id": "ct_91"
+        }
+       ]
+      }
+     }
+    ]
+   ]
+  }
+ },
+ "queries": {
+  "app_pg.usage": {
+   "columns": [
+    "account_id",
+    "events_30d"
+   ],
+   "rows": [
+    {
+     "account_id": "acc_1",
+     "events_30d": "100"
+    },
+    {
+     "account_id": "acc_2",
+     "events_30d": "400"
+    },
+    {
+     "account_id": "acc_3",
+     "events_30d": "900"
+    },
+    {
+     "account_id": "acc_4",
+     "events_30d": "1600"
+    },
+    {
+     "account_id": "acc_5",
+     "events_30d": "2500"
+    },
+    {
+     "account_id": "acc_6",
+     "events_30d": "3600"
+    },
+    {
+     "account_id": "acc_7",
+     "events_30d": "4900"
+    },
+    {
+     "account_id": "acc_8",
+     "events_30d": "6400"
+    },
+    {
+     "account_id": "acc_9",
+     "events_30d": "8100"
+    },
+    {
+     "account_id": "acc_10",
+     "events_30d": "10000"
+    },
+    {
+     "account_id": "acc_11",
+     "events_30d": "12100"
+    },
+    {
+     "account_id": "acc_12",
+     "events_30d": "14400"
+    },
+    {
+     "account_id": "acc_13",
+     "events_30d": "16900"
+    },
+    {
+     "account_id": "acc_14",
+     "events_30d": "19600"
+    },
+    {
+     "account_id": "acc_15",
+     "events_30d": "22500"
+    },
+    {
+     "account_id": "acc_16",
+     "events_30d": "25600"
+    },
+    {
+     "account_id": "acc_17",
+     "events_30d": "28900"
+    },
+    {
+     "account_id": "acc_18",
+     "events_30d": "32400"
+    },
+    {
+     "account_id": "acc_19",
+     "events_30d": "36100"
+    },
+    {
+     "account_id": "acc_20",
+     "events_30d": "40000"
+    },
+    {
+     "account_id": "acc_21",
+     "events_30d": "44100"
+    },
+    {
+     "account_id": "acc_22",
+     "events_30d": "48400"
+    },
+    {
+     "account_id": "acc_23",
+     "events_30d": "52900"
+    },
+    {
+     "account_id": "acc_24",
+     "events_30d": "57600"
+    },
+    {
+     "account_id": "acc_25",
+     "events_30d": "62500"
+    },
+    {
+     "account_id": "acc_26",
+     "events_30d": "67600"
+    },
+    {
+     "account_id": "acc_27",
+     "events_30d": "72900"
+    },
+    {
+     "account_id": "acc_28",
+     "events_30d": "78400"
+    },
+    {
+     "account_id": "acc_29",
+     "events_30d": "84100"
+    },
+    {
+     "account_id": "acc_30",
+     "events_30d": "90000"
+    },
+    {
+     "account_id": "acc_31",
+     "events_30d": "96100"
+    },
+    {
+     "account_id": "acc_32",
+     "events_30d": "102400"
+    },
+    {
+     "account_id": "acc_33",
+     "events_30d": "108900"
+    },
+    {
+     "account_id": "acc_34",
+     "events_30d": "115600"
+    },
+    {
+     "account_id": "acc_35",
+     "events_30d": "122500"
+    },
+    {
+     "account_id": "acc_36",
+     "events_30d": "129600"
+    }
+   ]
+  }
+ }
+}
