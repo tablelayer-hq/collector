@@ -1,0 +1,66 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:not_in_subquery_sql",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "customers",
+      "op": "fetch",
+      "source": "src",
+      "stream": "customers",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "blocked",
+      "op": "fetch",
+      "source": "src",
+      "stream": "refunds",
+      "columns": {
+        "$.email": {
+          "name": "email",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "allowed",
+      "op": "sql",
+      "inputs": [
+        "customers",
+        "blocked"
+      ],
+      "sql": "SELECT * FROM customers WHERE email NOT IN (SELECT email FROM blocked)"
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "allowed",
+      "columns": [
+        "id",
+        "email"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

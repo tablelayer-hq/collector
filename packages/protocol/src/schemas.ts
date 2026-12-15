@@ -267,7 +267,7 @@ export const SampleCheckResult = z.object({
   missingFields: z.array(z.string()),
 });
 
-export const TaskKind = z.enum(['evidence.join', 'validate.sql', 'profile.dataset', 'publish.metric_view', 'check.sample']);
+export const TaskKind = z.enum(['evidence.join', 'validate.sql', 'profile.dataset', 'publish.metric_view', 'check.sample', 'pipeline.run']);
 export type TaskKind = z.infer<typeof TaskKind>;
 
 export const Task = z.object({

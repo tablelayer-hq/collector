@@ -1,0 +1,24 @@
+{
+  "name": "@ctx/pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./outputs": "./src/outputs/index.ts"
+  },
+  "dependencies": {
+    "@ctx/connector-kit": "workspace:*",
+    "@ctx/connectors": "workspace:*",
+    "@ctx/policy": "workspace:*",
+    "@ctx/protocol": "workspace:*",
+    "@duckdb/node-api": "2.0.1-r.1",
+    "mssql": "12.8.4",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/mssql": "^12.3.2",
+    "@types/pg": "^8.15.0"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:support_load_by_usage_tier",
+  "version": 1,
+  "title": "Support conversations per paying customer, by usage tier",
+  "derivedFrom": [
+    { "definition": "metric:support_load_per_customer", "version": 1 },
+    { "definition": "dimension:usage_tier", "version": 2 },
+    { "definition": "filter:paying_customer", "version": 4 }
+  ],
+  "params": { "window_days": { "type": "integer", "default": 30, "min": 1, "max": 365 } },
+  "sources": {
+    "stripe": { "kind": "api", "connector": "stripe" },
+    "intercom": { "kind": "api", "connector": "intercom" },
+    "app_pg": { "kind": "postgres" }
+  },
+  "steps": [
+    { "id": "subs", "op": "fetch", "source": "stripe", "stream": "subscriptions",
+      "columns": { "$.customer": { "name": "customer_id", "type": "text" },
+                   "$.status": { "name": "status", "type": "text" } },
+      "guards": { "completeness": {}, "types": {} } },
+
+    { "id": "paying", "op": "filter", "input": "subs",
+      "predicate": { "op": "in", "field": "status", "values": ["active", "past_due"] },
+      "nulls": "drop",
+      "guards": { "domain": { "expected": ["active", "past_due", "trialing", "canceled", "incomplete", "incomplete_expired", "unpaid", "paused"],
+                              "onUnknown": "fail" } } },
+
+    { "id": "customers", "op": "fetch", "source": "stripe", "stream": "customers",
+      "columns": { "$.id": { "name": "customer_id", "type": "text" },
+                   "$.email": { "name": "email", "type": "text" },
+                   "$.metadata.account_id": { "name": "account_id", "type": "text" } },
+      "guards": { "unique": { "key": ["customer_id"] }, "completeness": {} } },
+
+    { "id": "paying_customers", "op": "join", "left": "paying", "right": "customers",
+      "on": [{ "left": "customer_id", "right": "customer_id" }],
+      "type": "inner", "cardinality": "n:1",
+      "guards": { "fanout": {}, "matchRate": { "min": 0.99 } } },
+
+    { "id": "paying_norm", "op": "normalize", "input": "paying_customers",
+      "ops": [{ "op": "email_canonical", "field": "email", "as": "email_key" }] },
+
+    { "id": "contacts", "op": "fetch", "source": "intercom", "stream": "contacts",
+      "columns": { "$.id": { "name": "contact_id", "type": "text" },
+                   "$.email": { "name": "email", "type": "text" } } },
+
+    { "id": "contacts_norm", "op": "normalize", "input": "contacts",
+      "ops": [{ "op": "email_canonical", "field": "email", "as": "email_key" }] },
+
+    { "id": "convs", "op": "fetch", "source": "intercom", "stream": "conversations",
+      "since": { "field": "created_at", "last": { "param": "window_days", "unit": "day" } },
+      "columns": { "$.id": { "name": "conversation_id", "type": "text" },
+                   "$.contacts.contacts[0].id": { "name": "contact_id", "type": "text" },
+                   "$.created_at": { "name": "created_at", "type": "timestamp" } },
+      "guards": { "completeness": {}, "unique": { "key": ["conversation_id"] } } },
+
+    { "id": "convs_by_email", "op": "join", "left": "convs", "right": "contacts_norm",
+      "on": [{ "left": "contact_id", "right": "contact_id" }],
+      "type": "left", "cardinality": "n:1", "keyNulls": "keep",
+      "guards": { "fanout": {}, "matchRate": { "min": 0.95 } } },
+
+    { "id": "usage", "op": "query", "source": "app_pg",
+      "sql": "SELECT account_id::text AS account_id, sum(events)::bigint AS events_30d FROM usage_daily WHERE day >= current_date - $1::int AND day < current_date GROUP BY account_id",
+      "params": [{ "param": "window_days" }],
+      "columns": { "account_id": { "type": "text" }, "events_30d": { "type": "bigint" } },
+      "guards": { "unique": { "key": ["account_id"] } } },
+
+    { "id": "tiered", "op": "derive", "input": "usage",
+      "columns": { "usage_tier": { "case": [
+        { "when": { "op": ">=", "field": "events_30d", "value": 100000 }, "then": "high" },
+        { "when": { "op": ">=", "field": "events_30d", "value": 1000 }, "then": "medium" } ],
+        "else": "low" } } },
+
+    { "id": "cust_tier", "op": "join", "left": "paying_norm", "right": "tiered",
+      "on": [{ "left": "account_id", "right": "account_id" }],
+      "type": "left", "cardinality": "n:1", "keyNulls": "keep",
+      "guards": { "matchRate": { "min": 0.9 }, "keyTypes": {} } },
+
+    { "id": "cust_convs", "op": "join", "left": "cust_tier", "right": "convs_by_email",
+      "on": [{ "left": "email_key", "right": "email_key" }],
+      "type": "left", "cardinality": "1:n", "keyNulls": "keep" },
+
+    { "id": "by_tier", "op": "aggregate", "input": "cust_convs",
+      "groupBy": [{ "field": "usage_tier", "nullAs": "unknown" }],
+      "measures": { "customers": { "fn": "count_distinct", "field": "customer_id" },
+                    "conversations": { "fn": "count_distinct", "field": "conversation_id" },
+                    "per_customer": { "fn": "ratio", "num": "conversations", "den": "customers" } },
+      "guards": { "totalsMatch": { "measures": ["customers"] } } },
+
+    { "id": "report", "op": "report", "input": "by_tier",
+      "columns": ["usage_tier", "customers", "conversations", "per_customer"],
+      "sort": [{ "field": "usage_tier" }], "guards": { "nonEmpty": {} } }
+  ],
+  "output": { "step": "report", "destinations": ["local"] }
+}

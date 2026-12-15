@@ -6,16 +6,22 @@ and ships signed snapshots over outbound HTTPS to one host. Rows never leave you
 network; field values leave only where the policy allows them, and never for fields
 classified as personal, secret, financial or free text.
 
+It also runs metric pipelines (`ctx.pipeline/1`): fetch from APIs and databases, join,
+group and report in an in-memory DuckDB next to your sources. The result (the metric
+values) stays on your side; only its ledger (row counts and guard outcomes) may be sent.
+See [docs/pipelines.md](docs/pipelines.md).
+
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `packages/protocol` | Wire contract: key grammar, disclosure policy, snapshot manifest and parts, tasks, signing |
+| `packages/protocol` | Wire contract: key grammar, disclosure policy, snapshot manifest and parts, tasks, signing, the pipeline protocol and its run ledger (JSON Schema in `schemas/`) |
 | `packages/policy` | Policy matcher and resolver, field classifier, redactor, payload validator |
 | `packages/connector-kit` | API connector spec format, HTTP runtime (auth, paging, rate limits, egress checks), the built-in catalog of SaaS connectors and their logos |
 | `packages/connector-specs` | Connector specs maintained on top of the catalog (SAP S/4HANA, SAP Business One); data only, so the platform can list them |
 | `packages/connectors` | Databases and warehouses (Postgres, Snowflake, BigQuery, Databricks, Redshift, MySQL, SQL Server, ClickHouse, MongoDB), API connectors, and semantic models: dbt, LookML, Cube, Power BI, Databricks metric views |
-| `packages/collector` | CLI and daemon: `init`, `test`, `snapshot [--dry-run]`, `run`, `inspect`, `egress`, `policy explain` |
+| `packages/pipeline` | Pipeline runner: planner, locked DuckDB session, step compilers, row ledger and guards, result destinations |
+| `packages/collector` | CLI and daemon: `init`, `test`, `snapshot [--dry-run]`, `run`, `inspect`, `egress`, `policy explain`, `pipeline validate\|explain\|run` |
 | `packages/brand` | Product names, binary names and env prefixes, read from `brand/brand.json` |
 
 ## Read the payload before it ships
@@ -269,6 +275,9 @@ for integration tests.
 ```sh
 pnpm check        # brand guard, typecheck, unit and integration tests
 ```
+
+The pipeline conformance suite is in `fixtures/pipelines` (see
+[docs/pipelines.md](docs/pipelines.md#conformance-suite)).
 
 The demo warehouse in `fixtures/demo-warehouse` is synthetic: `day1.sql`, `day2.sql`,
 a dbt manifest, a saved query, a sample prompt file, and small LookML, Cube and Power

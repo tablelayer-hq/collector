@@ -1,0 +1,5 @@
+{
+  "comment": "Test-only Ed25519 key that signs the conformance pipelines at run time. Never trust it outside tests.",
+  "privateKeyPem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIEb5rt8CchMxebo7HUEPX5kJeUN1W228w2u01vWUkrHO\n-----END PRIVATE KEY-----\n",
+  "publicKey": "vh0hChKbiNFNalPxoGnKp3Z9iMIz4P7LlbFqEQAUqCM="
+}

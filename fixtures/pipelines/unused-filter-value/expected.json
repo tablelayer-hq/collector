@@ -1,0 +1,94 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:unused_filter_value@1",
+    "pipelineHash": "sha256:4bb4942d326f719a5445d3921496e0b94918c75858df96acbea90b6da4eed154",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok_with_warnings",
+    "warnings": 1,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 10,
+        "rows_out": 10,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "paying": {
+        "op": "filter",
+        "rows_in": 10,
+        "rows_out": 5,
+        "dropped": {
+          "predicate_false": 5
+        },
+        "added": {},
+        "counts": {
+          "domain_values": 3,
+          "unknown_values": 0,
+          "unknown_value_rows": 0,
+          "unused_filter_values": 1,
+          "null_value_rows": 0,
+          "expected_absent": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "domain": "warn"
+        },
+        "warning": "domain: 1 filter values never occur"
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 5,
+        "rows_out": 5,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 5,
+      "columns": 1
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "VARCHAR"
+      }
+    ],
+    "rows": [
+      [
+        "s10"
+      ],
+      [
+        "s6"
+      ],
+      [
+        "s7"
+      ],
+      [
+        "s8"
+      ],
+      [
+        "s9"
+      ]
+    ]
+  }
+}

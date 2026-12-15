@@ -250,6 +250,9 @@ export class ConnectorRuntime {
         if (!mapped) {
           continue
         }
+        if (options.raw) {
+          mapped.raw = transformed
+        }
         if (mapped.cursor !== undefined && (maxCursor === undefined || cursorAfter(mapped.cursor, maxCursor))) {
           maxCursor = mapped.cursor
         }

@@ -1,0 +1,82 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:join_fanout",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "orders",
+      "op": "fetch",
+      "source": "src",
+      "stream": "invoices",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.customer": {
+          "name": "customer",
+          "type": "text"
+        },
+        "$.amount": {
+          "name": "amount",
+          "type": "bigint"
+        }
+      }
+    },
+    {
+      "id": "customers",
+      "op": "fetch",
+      "source": "src",
+      "stream": "customers",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.plan": {
+          "name": "plan",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "joined",
+      "op": "join",
+      "left": "orders",
+      "right": "customers",
+      "on": [
+        {
+          "left": "customer",
+          "right": "id"
+        }
+      ],
+      "type": "inner",
+      "cardinality": "n:1",
+      "guards": {
+        "fanout": {}
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "joined",
+      "columns": [
+        "id",
+        "plan"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

@@ -13,10 +13,13 @@ import { decodePart } from './payload.ts';
 import { COLLECTOR_VERSION, effectivePolicy, executeTask, openConnector, postTaskResult, snapshotSources, uploadSnapshot, type SourceRound } from './runner.ts';
 import { signIn } from './signin.ts';
 import { StateDir, fingerprint } from './state.ts';
-import { EgressLog, FileTransport, HttpTransport, PolicyViolationError, ServerError } from './transport.ts';
+import { EgressLog, FileTransport, HttpTransport, PolicyViolationError, ResultEgressError, ServerError } from './transport.ts';
+import { loadPipelineDocument, runCollectorPipeline } from './pipelines.ts';
+import { PipelineKeyStore, fetchPipelineKeys } from './pipeline-keys.ts';
+import { DestinationError, PipelineInvalidError, PipelineRefusedError, explain, plan, type RunReport } from '@ctx/pipeline';
 
-// Exit codes are part of the public contract.
-export const EXIT = { ok: 0, config: 2, auth: 3, source: 4, policy: 5, server: 6 } as const;
+// Exit codes are part of the public contract. `pipeline` is a run whose guards failed.
+export const EXIT = { ok: 0, config: 2, auth: 3, source: 4, policy: 5, server: 6, pipeline: 7 } as const;
 
 const brand = loadBrand();
 
@@ -48,6 +51,16 @@ function httpTransport(config: CollectorConfig, state: StateDir, reg: { serverUr
   const token = reg?.token ?? config.server?.token ?? readEnv('COLLECTOR_TOKEN');
   if (!url || !token) throw new ConfigError('server url and token are required (run init first)');
   return new HttpTransport({ baseUrl: url, token, privateKeyPem: key.privateKeyPem, egress: new EgressLog(state.dir), guard: { policy } });
+}
+
+/**
+ * Pinned keys plus the workspace's list, cached in the state directory; fetched from the
+ * control plane when the collector is registered and `pipelines.fetchKeys` is on.
+ */
+async function pipelineKeys(config: CollectorConfig, state: StateDir, fetch = true): Promise<PipelineKeyStore> {
+  const reg = fetch && config.pipelines.fetchKeys ? await state.registration() : null;
+  const transport = reg ? httpTransport(config, state, reg, await state.signingKey(true), effectivePolicy({ config, serverPolicy: reg.serverPolicy ? Policy.parse(reg.serverPolicy) : Policy.parse({}) })) : null;
+  return new PipelineKeyStore({ stateDir: state.dir, pinned: config.pipelines.trustedKeys, fetch: transport ? fetchPipelineKeys(transport) : undefined });
 }
 
 async function refreshServerPolicy(transport: HttpTransport, state: StateDir): Promise<{ policy: Policy; version: number }> {
@@ -188,6 +201,7 @@ export function program(): Command {
       const { config, state, reg, key, serverPolicy } = await context(opts);
       const transport = httpTransport(config, state, reg, key, effectivePolicy({ config, serverPolicy }));
       const started = Date.now();
+      const keys = new PipelineKeyStore({ stateDir: state.dir, pinned: config.pipelines.trustedKeys, fetch: config.pipelines.fetchKeys ? fetchPipelineKeys(transport) : undefined });
       let stopping = false;
       process.on('SIGTERM', () => (stopping = true));
       let nextSnapshot = 0;
@@ -208,7 +222,7 @@ export function program(): Command {
           }
           const res = await transport.send('tasks', 'GET', `/v1/collector/tasks?wait=${opts.once ? 0 : 25}`, null);
           const tasks = ((res.json as { tasks?: unknown[] } | null)?.tasks ?? []).map((t) => Task.parse(t));
-          for (const task of tasks) await postTaskResult(task, await executeTask(task, config, state.credentials(), new EgressLog(state.dir)), transport, key.privateKeyPem);
+          for (const task of tasks) await postTaskResult(task, await executeTask(task, config, state.credentials(), new EgressLog(state.dir), state.dir, keys), transport, key.privateKeyPem);
           const hb = { version: COLLECTOR_VERSION, uptimeSeconds: Math.floor((Date.now() - started) / 1000), sources: rounds.map((r) => ({ id: r.id, status: r.status, ...(r.errorClass ? { errorClass: r.errorClass } : {}) })), counts: { tasks: tasks.length } };
           await transport.send('heartbeat', 'POST', '/v1/collector/heartbeat', Buffer.from(JSON.stringify(hb)));
           backoff = 0;
@@ -258,7 +272,80 @@ export function program(): Command {
       console.log(canonicalize(decision));
     });
 
+  const pipeline = cli.command('pipeline').description('metric pipelines: run here, results stay here, only the ledger (counts) may leave');
+  const params = (v: string, acc: Record<string, string>) => {
+    const i = v.indexOf('=');
+    if (i < 1) throw new ConfigError(`--param expects name=value, got ${v}`);
+    return { ...acc, [v.slice(0, i)]: v.slice(i + 1) };
+  };
+  const loadOptional = async (path: string) => (await stat(path).then(() => true, () => false)) ? loadConfig(path) : undefined;
+
+  withConfig(pipeline.command('validate'))
+    .argument('<pipeline>', 'pipeline file, or slug in pipelines.dir')
+    .action(async (ref: string, opts: { config: string; stateDir?: string }) => {
+      const config = await loadOptional(opts.config);
+      const doc = await loadPipelineDocument(ref, config);
+      const keys = config ? await (await pipelineKeys(config, stateDir(opts), false)).keysFor(doc as { kid?: string }) : [];
+      const p = plan(doc, { allowUnsigned: true, trustedKeys: keys });
+      console.log(`valid: ${p.pipeline.id}@${p.pipeline.version} ${p.hash}; ${p.order.length} steps; ${p.signed ? 'signed' : 'unsigned'}`);
+    });
+
+  withConfig(pipeline.command('explain'))
+    .argument('<pipeline>', 'pipeline file, or slug in pipelines.dir')
+    .option('--param <name=value>', 'a param value (repeatable)', params, {})
+    .action(async (ref: string, opts: { config: string; stateDir?: string; param: Record<string, string> }) => {
+      const config = await loadOptional(opts.config);
+      const doc = await loadPipelineDocument(ref, config);
+      const keys = config ? await (await pipelineKeys(config, stateDir(opts), false)).keysFor(doc as { kid?: string }) : [];
+      console.log(explain(plan(doc, { params: opts.param, allowUnsigned: true, trustedKeys: keys })));
+    });
+
+  withConfig(pipeline.command('run'))
+    .argument('<pipeline>', 'pipeline file, or slug in pipelines.dir')
+    .option('--param <name=value>', 'a param value (repeatable)', params, {})
+    .option('--allow-unsigned', 'run an unsigned pipeline this once (as pipelines.allowUnsigned does); the run is marked unverified')
+    .option('--json', 'print {result, ledger} as JSON')
+    .action(async (ref: string, opts: { config: string; stateDir?: string; param: Record<string, string>; allowUnsigned?: boolean; json?: boolean }) => {
+      const config = await loadConfig(opts.config);
+      const state = stateDir(opts);
+      await state.ensure();
+      const report = await runCollectorPipeline(await loadPipelineDocument(ref, config), {
+        config,
+        stateDir: state.dir,
+        credentials: state.credentials(),
+        egress: new EgressLog(state.dir),
+        keys: await pipelineKeys(config, state),
+        params: opts.param,
+        allowUnsigned: opts.allowUnsigned === true || config.pipelines.allowUnsigned,
+      });
+      if (opts.json) console.log(JSON.stringify({ result: report.result ? { columns: report.result.columns, rows: report.result.rows } : null, ledger: report.ledger }));
+      else console.log(formatRun(report));
+      if (report.ledger.status === 'failed') process.exitCode = EXIT.pipeline;
+    });
+
   return cli;
+}
+
+/** A run as text: status, one line per step, the guard that failed, then the result table. */
+export function formatRun(report: RunReport): string {
+  const l = report.ledger;
+  const lines = [`${l.pipeline} ${l.status} (${l.run})${l.warnings ? `, ${l.warnings} warning(s)` : ''}`];
+  if (l.window) lines.push(`window [${l.window.from}, ${l.window.to})`);
+  for (const [id, s] of Object.entries(l.steps)) {
+    const dropped = Object.entries(s.dropped).map(([k, n]) => `${n} ${k}`).join(', ');
+    const added = Object.entries(s.added).map(([k, n]) => `+${n} ${k}`).join(', ');
+    const guards = Object.entries(s.guards).map(([g, st]) => `${g} ${st}`).join(', ');
+    lines.push(`  ${id} (${s.op}) ${s.rows_in} -> ${s.rows_out}${dropped ? `; dropped ${dropped}` : ''}${added ? `; ${added}` : ''}${guards ? `; ${guards}` : ''}${s.warning ? `; ${s.warning}` : ''}`);
+  }
+  if (l.failure) lines.push(`failed at ${l.failure.step ?? '-'}: ${l.failure.message}`);
+  for (const [id, d] of Object.entries(report.diagnostics)) lines.push(`  ${id}: ${JSON.stringify(d)}`);
+  if (report.result) {
+    const r = report.result;
+    const cells = [r.columns.map((c) => c.label ?? c.name), ...r.rows.map((row) => row.map((v) => (v === null ? 'NULL' : String(v))))];
+    const widths = cells[0]!.map((_, i) => Math.max(...cells.map((row) => row[i]!.length)));
+    lines.push('', ...cells.map((row) => row.map((v, i) => v.padEnd(widths[i]!)).join('  ').trimEnd()));
+  }
+  return lines.join('\n');
 }
 
 /** Prints each failed source; the command then exits with the source code, after the others ran. */
@@ -294,9 +381,13 @@ export async function main(argv: string[]): Promise<number> {
       console.error(`config error: ${err.message}`);
       return EXIT.config;
     }
-    if (err instanceof PolicyViolationError) {
+    if (err instanceof PolicyViolationError || err instanceof ResultEgressError) {
       console.error(err.message);
       return EXIT.policy;
+    }
+    if (err instanceof PipelineInvalidError || err instanceof PipelineRefusedError || err instanceof DestinationError) {
+      console.error(err.message);
+      return EXIT.config;
     }
     if (err instanceof ServerError) {
       console.error(err.message);

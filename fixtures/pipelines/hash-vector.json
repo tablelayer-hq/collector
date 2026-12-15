@@ -1,0 +1,99 @@
+{
+  "comment": "computePipelineHash: the document is parsed with the ctx.pipeline/1 schema (defaults applied), hash and signature are removed, and the result is sha256 over its RFC 8785 (JCS) form. The same document with its defaults written out, or with hash and signature fields, gives the same hash.",
+  "document": {
+    "protocol": "ctx.pipeline/1",
+    "id": "pl:min",
+    "version": 1,
+    "sources": {
+      "db": {
+        "kind": "postgres"
+      }
+    },
+    "steps": [
+      {
+        "id": "q",
+        "op": "query",
+        "source": "db",
+        "sql": "SELECT 1 AS n",
+        "columns": {
+          "n": {
+            "type": "integer"
+          }
+        }
+      },
+      {
+        "id": "report",
+        "op": "report",
+        "input": "q",
+        "columns": [
+          "n"
+        ]
+      }
+    ],
+    "output": {
+      "step": "report",
+      "destinations": [
+        "local"
+      ]
+    }
+  },
+  "documentWithDefaults": {
+    "protocol": "ctx.pipeline/1",
+    "id": "pl:min",
+    "version": 1,
+    "derivedFrom": [],
+    "params": {},
+    "sources": {
+      "db": {
+        "kind": "postgres"
+      }
+    },
+    "steps": [
+      {
+        "id": "q",
+        "op": "query",
+        "source": "db",
+        "sql": "SELECT 1 AS n",
+        "params": [],
+        "columns": {
+          "n": {
+            "type": "integer"
+          }
+        },
+        "guards": {}
+      },
+      {
+        "id": "report",
+        "op": "report",
+        "input": "q",
+        "columns": [
+          "n"
+        ],
+        "sort": [],
+        "format": "table",
+        "guards": {}
+      }
+    ],
+    "output": {
+      "step": "report",
+      "destinations": [
+        "local"
+      ]
+    },
+    "guards": {
+      "defaults": {
+        "severity": "fail"
+      },
+      "rowConservation": "fail"
+    },
+    "limits": {
+      "maxRowsPerStep": 5000000,
+      "maxMemoryMb": 2048,
+      "maxSeconds": 900
+    },
+    "hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "signature": "ed25519:AAAA"
+  },
+  "canonical": "{\"derivedFrom\":[],\"guards\":{\"defaults\":{\"severity\":\"fail\"},\"rowConservation\":\"fail\"},\"id\":\"pl:min\",\"limits\":{\"maxMemoryMb\":2048,\"maxRowsPerStep\":5000000,\"maxSeconds\":900},\"output\":{\"destinations\":[\"local\"],\"step\":\"report\"},\"params\":{},\"protocol\":\"ctx.pipeline/1\",\"sources\":{\"db\":{\"kind\":\"postgres\"}},\"steps\":[{\"columns\":{\"n\":{\"type\":\"integer\"}},\"guards\":{},\"id\":\"q\",\"op\":\"query\",\"params\":[],\"source\":\"db\",\"sql\":\"SELECT 1 AS n\"},{\"columns\":[\"n\"],\"format\":\"table\",\"guards\":{},\"id\":\"report\",\"input\":\"q\",\"op\":\"report\",\"sort\":[]}],\"version\":1}",
+  "hash": "sha256:1ad1308e4773ef5fdc654118529473c73413795366df63de03b4cabd164814ac"
+}

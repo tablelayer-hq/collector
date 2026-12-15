@@ -1,0 +1,50 @@
+{
+  "streams": {
+    "src.subscriptions": {
+      "pages": [
+        [
+          {
+            "id": "s1",
+            "status": "active"
+          },
+          {
+            "id": "s2",
+            "status": "active"
+          },
+          {
+            "id": "s3",
+            "status": "active"
+          },
+          {
+            "id": "s4",
+            "status": "active"
+          },
+          {
+            "id": "s5",
+            "status": "active"
+          },
+          {
+            "id": "s6",
+            "status": "past_due"
+          },
+          {
+            "id": "s7",
+            "status": "past_due"
+          },
+          {
+            "id": "s8",
+            "status": "past_due"
+          },
+          {
+            "id": "s9",
+            "status": "trialing"
+          },
+          {
+            "id": "s10",
+            "status": "trialing"
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "streams": {
+    "src.customers": {
+      "pages": [
+        [
+          {
+            "id": "c1",
+            "email": "abc@x.com"
+          },
+          {
+            "id": "c2",
+            "email": "ABC2@x.com "
+          },
+          {
+            "id": "c3",
+            "email": "zed@x.com"
+          },
+          {
+            "id": "c4",
+            "email": null
+          }
+        ]
+      ]
+    },
+    "ic.contacts": {
+      "pages": [
+        [
+          {
+            "cid": "k1",
+            "email": "abc@x.com"
+          },
+          {
+            "cid": "k2",
+            "email": "abc2@x.com"
+          }
+        ]
+      ]
+    }
+  }
+}

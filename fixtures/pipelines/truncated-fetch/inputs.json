@@ -1,0 +1,17 @@
+{
+  "streams": {
+    "src.subscriptions": {
+      "pages": [
+        [
+          {
+            "id": "s1"
+          },
+          {
+            "id": "s2"
+          }
+        ]
+      ],
+      "complete": false
+    }
+  }
+}

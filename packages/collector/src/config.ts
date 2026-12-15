@@ -158,6 +158,86 @@ export const SourceConfig = z.discriminatedUnion('kind', [
 ]);
 export type SourceConfig = z.infer<typeof SourceConfig>;
 
+// Result destinations (rule R12): where a pipeline's result may be written. Each kind
+// other than `local` is off until `pipelines.writers` turns it on. Microsoft-cloud
+// destinations sign in with the install's managed identity by default and write only
+// into the licence's tenant (`pipelines.licenceTenantId`).
+const AzureAuth = z.discriminatedUnion('type', [
+  // The Container Apps / App Service identity, or the VM's; `clientId` picks a user-assigned one.
+  z.object({ type: z.literal('managedIdentity'), clientId: z.string().min(1).optional() }),
+  // AKS workload identity: AZURE_FEDERATED_TOKEN_FILE, AZURE_TENANT_ID and AZURE_CLIENT_ID.
+  z.object({ type: z.literal('workloadIdentity') }),
+  // The customer's app registration with a client secret (Power BI, Fabric, SharePoint).
+  z.object({ type: z.literal('servicePrincipal'), tenantId: z.string().min(1), clientId: z.string().min(1), clientSecret: z.string().min(1) }),
+]);
+const DestName = z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/);
+const SqlName = z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/);
+const HttpsOrigin = z
+  .string()
+  .url()
+  .refine((u) => /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(u), { message: 'must be an https:// URL (http only on 127.0.0.1 or localhost)' });
+const Guid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, 'a GUID');
+
+export const DestinationConfig = z.union([
+  z.object({ kind: z.literal('local'), dir: z.string().optional() }),
+  z.object({
+    kind: z.literal('blob'),
+    /** https://<account>.blob.core.windows.net (http://127.0.0.1:10000/devstoreaccount1 for Azurite). */
+    accountUrl: z.string().url().refine((u) => /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(u), { message: 'must be https (http only on loopback, for an emulator)' }),
+    container: z.string().regex(/^[a-z0-9](?!.*--)[a-z0-9-]{1,61}[a-z0-9]$/),
+    formats: z.array(z.enum(['parquet', 'csv'])).min(1).default(['parquet']),
+    prefix: z.string().regex(/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/).default('results'),
+    // An account key is for an emulator on loopback only; an install uses its managed identity.
+    auth: z.union([AzureAuth, z.object({ type: z.literal('sharedKey'), account: z.string().min(1), key: z.string().min(1) })]).default({ type: 'managedIdentity' }),
+  }),
+  z.object({ kind: z.literal('excel'), dir: z.string().optional() }),
+  z.object({
+    kind: z.literal('sharepoint'),
+    siteId: z.string().min(3),
+    driveId: z.string().min(1).optional(),
+    folder: z.string().min(1).default('Metrics'),
+    auth: AzureAuth.default({ type: 'managedIdentity' }),
+    graphUrl: HttpsOrigin.optional(),
+  }),
+  z.object({
+    kind: z.literal('sql'),
+    dialect: z.literal('postgres'),
+    /** The write login's connection, never the read source's. */
+    connection: z.string().min(1),
+    schema: SqlName.optional(),
+  }),
+  z.object({
+    kind: z.literal('sql'),
+    dialect: z.enum(['sqlserver', 'fabric']),
+    host: z.string().min(1).refine((h) => !/[\s/]/.test(h), { message: 'host is a name or address, without a scheme or path' }),
+    port: z.number().int().min(1).max(65535).default(1433),
+    database: z.string().min(1),
+    auth: z.union([
+      z.object({ type: z.literal('sql'), user: z.string().min(1), password: z.string() }),
+      z.object({ type: z.literal('entraServicePrincipal'), tenantId: z.string().min(1), clientId: z.string().min(1), clientSecret: z.string().min(1) }),
+      z.object({ type: z.literal('managedIdentity'), clientId: z.string().min(1).optional() }),
+    ]),
+    encrypt: z.boolean().default(true),
+    trustServerCertificate: z.boolean().default(false),
+    schema: SqlName.optional(),
+  }),
+  z.object({ kind: z.literal('powerbi'), workspaceId: Guid, datasetPrefix: z.string().max(100).optional(), auth: AzureAuth.default({ type: 'managedIdentity' }), apiUrl: HttpsOrigin.optional() }),
+  z.object({
+    kind: z.literal('fabric'),
+    workspaceId: Guid,
+    lakehouseId: Guid,
+    folder: z.string().regex(/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/).optional(),
+    tablePrefix: z.string().regex(/^[a-z0-9_]{0,20}$/).optional(),
+    auth: AzureAuth.default({ type: 'managedIdentity' }),
+    oneLakeUrl: HttpsOrigin.optional(),
+    apiUrl: HttpsOrigin.optional(),
+  }),
+]);
+export type DestinationConfig = z.infer<typeof DestinationConfig>;
+
+const WRITER_KINDS = ['blob', 'excel', 'sql', 'powerbi', 'fabric', 'sharepoint'] as const;
+const WRITERS_OFF = { blob: false, excel: false, sql: false, powerbi: false, fabric: false, sharepoint: false };
+
 export const CollectorConfig = z.object({
   server: z
     .object({
@@ -170,6 +250,41 @@ export const CollectorConfig = z.object({
   sources: z.array(SourceConfig).min(1),
   schedule: z.object({ snapshotEveryMinutes: z.number().int().min(5).default(1440) }).default({ snapshotEveryMinutes: 1440 }),
   tasks: z.object({ concurrency: z.number().int().min(1).max(8).default(2) }).default({ concurrency: 2 }),
+  // Metric pipelines run here, in an in-memory DuckDB per run. Results (values) go only
+  // to the destinations configured below; ledgers (counts) go wherever tasks go.
+  pipelines: z
+    .object({
+      /** Where `pipeline run <slug>` looks for `<slug>.json`. */
+      dir: z.string().optional(),
+      /**
+       * Workspace keys pinned here (offline tenant installs): `{kid, publicKey}`, or a bare
+       * base64 Ed25519 key. A registered collector also fetches the workspace's keys.
+       */
+      trustedKeys: z
+        .array(z.union([z.string().regex(/^[A-Za-z0-9+/]{43}=$/), z.object({ kid: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/), publicKey: z.string().regex(/^[A-Za-z0-9+/]{43}=$/) })]))
+        .default([]),
+      /** Fetch the workspace's pipeline keys from the control plane (when registered). */
+      fetchKeys: z.boolean().default(true),
+      /** Run unsigned pipelines (marked unverified). Off by default; the CLI's --allow-unsigned allows one run. */
+      allowUnsigned: z.boolean().default(false),
+      /** Caps each pipeline's own limits.maxMemoryMb. */
+      memoryLimitMb: z.number().int().min(64).max(1_048_576).default(2048),
+      threads: z.number().int().min(1).max(64).default(2),
+      /** Spill to <state>/pipeline-tmp over the memory limit instead of failing the run. */
+      spill: z.boolean().default(false),
+      /** Result destinations by name. `local` (files under <state>/results) is always there. */
+      destinations: z.record(DestName, DestinationConfig).default({}),
+      /** Destination kinds turned on in this install; each is off until set to true. */
+      writers: z.object(Object.fromEntries(WRITER_KINDS.map((k) => [k, z.boolean().default(false)])) as Record<(typeof WRITER_KINDS)[number], z.ZodDefault<z.ZodBoolean>>).default(WRITERS_OFF),
+      /** The licence's Entra tenant id; Microsoft-cloud destinations write into this tenant only. */
+      licenceTenantId: Guid.optional(),
+    })
+    .superRefine((p, ctx) => {
+      for (const [name, d] of Object.entries(p.destinations)) {
+        if (d.kind !== 'local' && !p.writers[d.kind]) ctx.addIssue({ code: 'custom', path: ['destinations', name], message: `${d.kind} destinations are off; set pipelines.writers.${d.kind}: true to use them` });
+      }
+    })
+    .default({ trustedKeys: [], fetchKeys: true, allowUnsigned: false, memoryLimitMb: 2048, threads: 2, spill: false, destinations: {}, writers: WRITERS_OFF }),
 });
 export type CollectorConfig = z.infer<typeof CollectorConfig>;
 

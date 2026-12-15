@@ -1,0 +1,82 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:join_key_format@1",
+    "pipelineHash": "sha256:d080fa9c0b45c9a95d5d34884fc10e7fe2303af91dbcc73bcae8bc45a8d89978",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "joined",
+      "guard": "matchRate",
+      "code": "match_rate",
+      "message": "matchRate 0.250 < 0.9"
+    },
+    "warnings": 0,
+    "steps": {
+      "left": {
+        "op": "fetch",
+        "rows_in": 4,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "right": {
+        "op": "fetch",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "joined": {
+        "op": "join",
+        "rows_in": 4,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "key_type_mismatches": 0,
+          "duplicate_keys_right": 0,
+          "right_rows": 2,
+          "matched": 1,
+          "unmatched_null_key": 1,
+          "unmatched_no_match": 1,
+          "unmatched_type_mismatch_suspected": 1
+        },
+        "ratios": {
+          "match_rate": 0.25
+        },
+        "conservation": "holds",
+        "guards": {
+          "fanout": "pass",
+          "keyTypes": "warn",
+          "matchRate": "fail"
+        },
+        "warning": "keyTypes: 1 rows would match after trim, case or cast"
+      }
+    }
+  },
+  "result": null
+}

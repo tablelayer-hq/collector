@@ -1,0 +1,56 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:time_window",
+  "version": 1,
+  "params": {
+    "days": {
+      "type": "integer",
+      "default": 30
+    }
+  },
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "events",
+      "op": "fetch",
+      "source": "src",
+      "stream": "events",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.created": {
+          "name": "created",
+          "type": "timestamp"
+        }
+      },
+      "since": {
+        "field": "created",
+        "last": {
+          "param": "days",
+          "unit": "day"
+        }
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "events",
+      "columns": [
+        "id"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

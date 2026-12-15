@@ -1,0 +1,58 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:unknown_category@1",
+    "pipelineHash": "sha256:4803ecf0fbd7cbf0fed344775da2df393284d72dba749d9f19ecefa145b930ea",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "paying",
+      "guard": "domain",
+      "code": "unknown_values",
+      "message": "domain: 1 values outside the declared domain (3 rows)"
+    },
+    "warnings": 0,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 10,
+        "rows_out": 10,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "paying": {
+        "op": "filter",
+        "rows_in": 0,
+        "rows_out": 0,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "domain_values": 3,
+          "unknown_values": 1,
+          "unknown_value_rows": 3,
+          "unused_filter_values": 0,
+          "null_value_rows": 0,
+          "expected_absent": 1
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "domain": "fail"
+        }
+      }
+    }
+  },
+  "result": null
+}

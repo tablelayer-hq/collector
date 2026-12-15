@@ -8,6 +8,8 @@
 #
 # Config at /config/collector.yaml, state (registration, keys, cursors) in /state.
 # The product name comes from a brand manifest at run time (BRAND_MANIFEST). Runs as `node`.
+# The pipeline runner's DuckDB is a prebuilt native binding (glibc); the musl builds pnpm
+# also installs are removed. The runner needs no writable path besides /state.
 
 ARG NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
@@ -18,7 +20,8 @@ WORKDIR /app
 COPY . /app/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     node packages/connector-kit/scripts/build-logos.ts \
- && pnpm install --frozen-lockfile --prod --ignore-scripts --filter '@ctx/collector...'
+ && pnpm install --frozen-lockfile --prod --ignore-scripts --filter '@ctx/collector...' \
+ && rm -rf node_modules/.pnpm/@duckdb+node-bindings-linux-*-musl@*
 
 FROM ${NODE_IMAGE}
 # The release passes the product's manifest (written into brand/ by the workflow).

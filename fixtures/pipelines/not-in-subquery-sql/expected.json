@@ -1,0 +1,66 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:not_in_subquery_sql@1",
+    "pipelineHash": "sha256:471e9c0b2da8d4f151c73a75b90fb873340c997e55fb37b6371553573ab43ea3",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "failed",
+    "failure": {
+      "step": "allowed",
+      "code": "not_in_subquery",
+      "message": "sql: refused (not_in_subquery)"
+    },
+    "warnings": 0,
+    "steps": {
+      "customers": {
+        "op": "fetch",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "blocked": {
+        "op": "fetch",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "allowed": {
+        "op": "sql",
+        "rows_in": 0,
+        "rows_out": 0,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    }
+  },
+  "result": null
+}

@@ -1,0 +1,6 @@
+{
+  "description": "The worked example: Intercom conversations of paying Stripe customers in the last 30 days, per usage tier from the product database. Customers with no usage row land in tier unknown; a conversation with no contact is counted as unmatched null_key.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

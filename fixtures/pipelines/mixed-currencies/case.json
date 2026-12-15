@@ -1,0 +1,6 @@
+{
+  "description": "Summing amounts across currencies is wrong, and JPY has no minor unit. minor_to_major converts by currency; singleCurrency fails a group that sums several currencies.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

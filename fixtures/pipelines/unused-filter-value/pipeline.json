@@ -1,0 +1,70 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:unused_filter_value",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "subs",
+      "op": "fetch",
+      "source": "src",
+      "stream": "subscriptions",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.status": {
+          "name": "status",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "paying",
+      "op": "filter",
+      "input": "subs",
+      "predicate": {
+        "op": "in",
+        "field": "status",
+        "values": [
+          "Active",
+          "past_due",
+          "trialing"
+        ]
+      },
+      "nulls": "drop",
+      "guards": {
+        "domain": {
+          "expected": [
+            "active",
+            "past_due",
+            "trialing"
+          ],
+          "onUnknown": "fail",
+          "onUnused": "warn"
+        }
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "paying",
+      "columns": [
+        "id"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

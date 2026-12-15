@@ -45,6 +45,26 @@ a maintainer answer are marked **OPEN**.
 - Release packaging (single-file bundle, image, Helm chart, npm names from the brand
   manifest) waits for the first release; nothing is published.
 
+## Pipelines
+
+- The protocol id is the neutral `ctx.pipeline/1` (like `ctx.snapshot/1`), not a
+  product name, so it never changes with the brand.
+- The collector now executes for results (metric values) when it runs a pipeline.
+  Results go only to destinations configured on this collector (`local` today); the
+  transport refuses result bodies to any other host, and task results carry the
+  ledger only.
+- DuckDB is `@duckdb/node-api` with prebuilt bindings; the image removes the musl
+  builds pnpm also installs. `TimeZone` comes from the built-in ICU extension and is
+  set with `SET GLOBAL` before the configuration is locked (it is not an instance
+  option).
+- Fetch steps read whole streams (`full: true`) and apply `since` and `where` in DuckDB;
+  push-down to the API is not implemented. Windows take `UTC` or a fixed offset.
+- Opaque `sql` steps are checked with DuckDB's own parser (one statement, `SELECT`,
+  declared inputs only) before they run; file and URL readers fail at bind time.
+- Conformance runs sign the fixture pipelines with a test-only key
+  (`fixtures/pipelines/fixture-key.json`), so statuses read `ok` rather than
+  `unverified`.
+
 ## OPEN
 
 - **OPEN (legal):** the copyright holder named in `NOTICE` and the DCO contact

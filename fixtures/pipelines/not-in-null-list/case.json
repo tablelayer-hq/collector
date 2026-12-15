@@ -1,0 +1,6 @@
+{
+  "description": "NOT IN over a list drops every row whose value is NULL in plain SQL. The runner keeps or drops them by the declared `nulls` and counts them as null_predicate.",
+  "now": "2026-12-15T09:00:00Z",
+  "params": {},
+  "signed": true
+}

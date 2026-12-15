@@ -1,0 +1,369 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:support_load_by_usage_tier@1",
+    "pipelineHash": "sha256:51bb5eaafd53d236cc89f359d253844867f4e3f19545de1822541e504e9b97ad",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "ok",
+    "window": {
+      "from": "2026-11-15T00:00:00.000Z",
+      "to": "2026-12-15T00:00:00.000Z"
+    },
+    "warnings": 0,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 40,
+        "rows_out": 40,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 3,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "paying": {
+        "op": "filter",
+        "rows_in": 40,
+        "rows_out": 28,
+        "dropped": {
+          "predicate_false": 12
+        },
+        "added": {},
+        "counts": {
+          "domain_values": 5,
+          "unknown_values": 0,
+          "unknown_value_rows": 0,
+          "unused_filter_values": 0,
+          "null_value_rows": 0,
+          "expected_absent": 3
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "domain": "pass"
+        }
+      },
+      "customers": {
+        "op": "fetch",
+        "rows_in": 40,
+        "rows_out": 40,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 3,
+          "failed_casts": 0,
+          "duplicate_keys": 0,
+          "duplicate_rows": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass",
+          "unique": "pass"
+        }
+      },
+      "paying_customers": {
+        "op": "join",
+        "rows_in": 28,
+        "rows_out": 28,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "key_type_mismatches": 0,
+          "duplicate_keys_right": 0,
+          "right_rows": 40,
+          "matched": 28,
+          "unmatched_null_key": 0,
+          "unmatched_no_match": 0,
+          "unmatched_type_mismatch_suspected": 0
+        },
+        "ratios": {
+          "match_rate": 1
+        },
+        "conservation": "holds",
+        "guards": {
+          "fanout": "pass",
+          "matchRate": "pass"
+        }
+      },
+      "paying_norm": {
+        "op": "normalize",
+        "rows_in": 28,
+        "rows_out": 28,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "changed_email_key": 12,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "changed": "pass",
+          "types": "pass"
+        }
+      },
+      "contacts": {
+        "op": "fetch",
+        "rows_in": 40,
+        "rows_out": 40,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 2,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "contacts_norm": {
+        "op": "normalize",
+        "rows_in": 40,
+        "rows_out": 40,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "changed_email_key": 6,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "changed": "pass",
+          "types": "pass"
+        }
+      },
+      "convs": {
+        "op": "fetch",
+        "rows_in": 71,
+        "rows_out": 69,
+        "dropped": {
+          "out_of_window": 2
+        },
+        "added": {},
+        "counts": {
+          "pages": 3,
+          "failed_casts": 0,
+          "duplicate_keys": 0,
+          "duplicate_rows": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "window": {
+          "from": "2026-11-15T00:00:00.000Z",
+          "to": "2026-12-15T00:00:00.000Z"
+        },
+        "guards": {
+          "completeness": "pass",
+          "types": "pass",
+          "unique": "pass"
+        }
+      },
+      "convs_by_email": {
+        "op": "join",
+        "rows_in": 69,
+        "rows_out": 69,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "key_type_mismatches": 0,
+          "duplicate_keys_right": 0,
+          "right_rows": 40,
+          "matched": 68,
+          "unmatched_null_key": 1,
+          "unmatched_no_match": 0,
+          "unmatched_type_mismatch_suspected": 0
+        },
+        "ratios": {
+          "match_rate": 0.985507
+        },
+        "conservation": "holds",
+        "guards": {
+          "fanout": "pass",
+          "matchRate": "pass"
+        }
+      },
+      "usage": {
+        "op": "query",
+        "rows_in": 36,
+        "rows_out": 36,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "failed_casts": 0,
+          "duplicate_keys": 0,
+          "duplicate_rows": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "types": "pass",
+          "unique": "pass"
+        }
+      },
+      "tiered": {
+        "op": "derive",
+        "rows_in": 36,
+        "rows_out": 36,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "div_by_zero": 0,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "types": "pass"
+        }
+      },
+      "cust_tier": {
+        "op": "join",
+        "rows_in": 28,
+        "rows_out": 28,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "key_type_mismatches": 0,
+          "duplicate_keys_right": 0,
+          "right_rows": 36,
+          "matched": 27,
+          "unmatched_null_key": 0,
+          "unmatched_no_match": 1,
+          "unmatched_type_mismatch_suspected": 0
+        },
+        "ratios": {
+          "match_rate": 0.964286
+        },
+        "conservation": "holds",
+        "guards": {
+          "keyTypes": "pass",
+          "fanout": "pass",
+          "matchRate": "pass"
+        }
+      },
+      "cust_convs": {
+        "op": "join",
+        "rows_in": 28,
+        "rows_out": 49,
+        "dropped": {},
+        "added": {
+          "fanout": 21
+        },
+        "counts": {
+          "key_type_mismatches": 0,
+          "duplicate_keys_left": 0,
+          "right_rows": 69,
+          "matched": 28,
+          "unmatched_null_key": 0,
+          "unmatched_no_match": 0,
+          "unmatched_type_mismatch_suspected": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "fanout": "pass"
+        }
+      },
+      "by_tier": {
+        "op": "aggregate",
+        "rows_in": 49,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "groups": 4,
+          "null_customers": 0,
+          "null_conversations": 0,
+          "totals_mismatched": 0,
+          "div_by_zero": 0
+        },
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "totalsMatch": "pass"
+        }
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 4,
+        "rows_out": 4,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {
+          "nonEmpty": "pass"
+        }
+      }
+    },
+    "result": {
+      "rows": 4,
+      "columns": 4
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "usage_tier",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "customers",
+        "type": "BIGINT"
+      },
+      {
+        "name": "conversations",
+        "type": "BIGINT"
+      },
+      {
+        "name": "per_customer",
+        "type": "DOUBLE"
+      }
+    ],
+    "rows": [
+      [
+        "high",
+        5,
+        5,
+        1
+      ],
+      [
+        "low",
+        3,
+        6,
+        2
+      ],
+      [
+        "medium",
+        19,
+        37,
+        1.9473684210526316
+      ],
+      [
+        "unknown",
+        1,
+        1,
+        1
+      ]
+    ]
+  }
+}

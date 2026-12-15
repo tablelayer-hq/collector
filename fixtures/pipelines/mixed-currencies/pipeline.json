@@ -1,0 +1,78 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:mixed_currencies",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "charges",
+      "op": "fetch",
+      "source": "src",
+      "stream": "charges",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.amount": {
+          "name": "amount",
+          "type": "bigint"
+        },
+        "$.currency": {
+          "name": "currency",
+          "type": "text"
+        }
+      }
+    },
+    {
+      "id": "major",
+      "op": "normalize",
+      "input": "charges",
+      "ops": [
+        {
+          "op": "minor_to_major",
+          "field": "amount",
+          "currencyField": "currency",
+          "as": "amount_major"
+        }
+      ]
+    },
+    {
+      "id": "total",
+      "op": "aggregate",
+      "input": "major",
+      "groupBy": [],
+      "measures": {
+        "revenue": {
+          "fn": "sum",
+          "field": "amount_major"
+        }
+      },
+      "guards": {
+        "singleCurrency": {
+          "currencyField": "currency"
+        }
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "total",
+      "columns": [
+        "revenue"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

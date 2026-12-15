@@ -1,0 +1,38 @@
+{
+  "streams": {
+    "src.customers": {
+      "pages": [
+        [
+          {
+            "id": "c1",
+            "email": "a@x.com"
+          },
+          {
+            "id": "c2",
+            "email": "b@x.com"
+          },
+          {
+            "id": "c3",
+            "email": null
+          },
+          {
+            "id": "c4",
+            "email": "d@x.com"
+          }
+        ]
+      ]
+    },
+    "src.refunds": {
+      "pages": [
+        [
+          {
+            "email": "b@x.com"
+          },
+          {
+            "email": null
+          }
+        ]
+      ]
+    }
+  }
+}

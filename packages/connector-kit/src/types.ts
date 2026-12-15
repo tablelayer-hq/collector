@@ -54,6 +54,8 @@ export type MappedRecord = {
   deleted?: boolean | undefined
   /** The record's cursor value, raw. */
   cursor?: string | number | undefined
+  /** The provider's record as mapped (after the connector's transform), when the read asked for it. */
+  raw?: unknown
 }
 
 export type ReadBatch = {
@@ -68,6 +70,8 @@ export type ReadOptions = {
   /** Stop after this many records (previews). */
   maxRecords?: number | undefined
   signal?: AbortSignal | undefined
+  /** Keep each provider record on `raw` (pipelines read their own JSON paths). */
+  raw?: boolean | undefined
 }
 
 export type WebhookEvent = {

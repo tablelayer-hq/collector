@@ -1,0 +1,86 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:aggregate_nulls",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "charges",
+      "op": "fetch",
+      "source": "src",
+      "stream": "charges",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.plan": {
+          "name": "plan",
+          "type": "text"
+        },
+        "$.amount": {
+          "name": "amount",
+          "type": "bigint"
+        }
+      }
+    },
+    {
+      "id": "by_plan",
+      "op": "aggregate",
+      "input": "charges",
+      "groupBy": [
+        {
+          "field": "plan",
+          "nullAs": "none"
+        }
+      ],
+      "measures": {
+        "n": {
+          "fn": "count"
+        },
+        "total": {
+          "fn": "sum",
+          "field": "amount"
+        },
+        "avg": {
+          "fn": "avg",
+          "field": "amount"
+        }
+      },
+      "guards": {
+        "nullMeasures": {
+          "maxShare": 0.1,
+          "severity": "warn"
+        },
+        "totalsMatch": {
+          "measures": [
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "by_plan",
+      "columns": [
+        "plan",
+        "n",
+        "total",
+        "avg"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}

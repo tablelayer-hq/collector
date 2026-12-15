@@ -1,0 +1,76 @@
+{
+  "ledger": {
+    "schema": "ctx.pipeline-run/1",
+    "pipeline": "pl:opaque_sql@1",
+    "pipelineHash": "sha256:69e3e72d3f929ba5f13b04da743ec04ef398bf22bc3e1eca49ecb8377b57cc1b",
+    "executor": "verified-runner",
+    "signed": true,
+    "status": "unverified",
+    "warnings": 0,
+    "steps": {
+      "subs": {
+        "op": "fetch",
+        "rows_in": 6,
+        "rows_out": 6,
+        "dropped": {},
+        "added": {},
+        "counts": {
+          "pages": 1,
+          "failed_casts": 0
+        },
+        "ratios": {},
+        "complete": true,
+        "conservation": "holds",
+        "guards": {
+          "completeness": "pass",
+          "types": "pass"
+        }
+      },
+      "picked": {
+        "op": "sql",
+        "rows_in": 6,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "opaque": true,
+        "conservation": "unverifiable",
+        "guards": {
+          "opaque": "warn"
+        }
+      },
+      "report": {
+        "op": "report",
+        "rows_in": 2,
+        "rows_out": 2,
+        "dropped": {},
+        "added": {},
+        "counts": {},
+        "ratios": {},
+        "conservation": "holds",
+        "guards": {}
+      }
+    },
+    "result": {
+      "rows": 2,
+      "columns": 1
+    }
+  },
+  "result": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "VARCHAR"
+      }
+    ],
+    "rows": [
+      [
+        "s1"
+      ],
+      [
+        "s6"
+      ]
+    ]
+  }
+}

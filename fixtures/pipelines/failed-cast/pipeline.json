@@ -1,0 +1,48 @@
+{
+  "protocol": "ctx.pipeline/1",
+  "id": "pl:failed_cast",
+  "version": 1,
+  "params": {},
+  "sources": {
+    "src": {
+      "kind": "api",
+      "connector": "stripe"
+    }
+  },
+  "steps": [
+    {
+      "id": "charges",
+      "op": "fetch",
+      "source": "src",
+      "stream": "charges",
+      "columns": {
+        "$.id": {
+          "name": "id",
+          "type": "text"
+        },
+        "$.amount": {
+          "name": "amount",
+          "type": "bigint"
+        }
+      },
+      "guards": {
+        "types": {}
+      }
+    },
+    {
+      "id": "report",
+      "op": "report",
+      "input": "charges",
+      "columns": [
+        "id",
+        "amount"
+      ]
+    }
+  ],
+  "output": {
+    "step": "report",
+    "destinations": [
+      "local"
+    ]
+  }
+}
