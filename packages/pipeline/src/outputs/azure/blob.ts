@@ -62,9 +62,10 @@ export class BlobContainer {
     let lastErr: unknown;
     for (let attempt = 1; attempt <= this.opts.maxAttempts; attempt++) {
       const headers: Record<string, string> = { 'x-ms-version': BLOB_API_VERSION, 'x-ms-date': new Date().toUTCString(), ...(init.headers ?? {}) };
-      if (init.body) headers['content-length'] = String(init.body.byteLength);
       if (this.opts.auth.kind === 'token') headers['authorization'] = `Bearer ${await this.opts.auth.credential.getToken(STORAGE_RESOURCE)}`;
-      else headers['authorization'] = sharedKeyAuthorization(this.opts.auth.key, method, url, headers);
+      // Content-Length is signed but not sent: fetch sets it from the body, and an undici
+      // dispatcher refuses a caller-set one.
+      else headers['authorization'] = sharedKeyAuthorization(this.opts.auth.key, method, url, init.body ? { ...headers, 'content-length': String(init.body.byteLength) } : headers);
       try {
         const res = await this.opts.fetchImpl(url, { method, headers, ...(init.body ? { body: init.body as Uint8Array<ArrayBuffer> } : {}), signal: AbortSignal.timeout(this.opts.timeoutMs) });
         if (!RETRY_STATUS.has(res.status) || attempt === this.opts.maxAttempts) return res;
