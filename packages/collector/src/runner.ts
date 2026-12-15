@@ -50,7 +50,7 @@ import { runSampleCheck } from './sample-check.ts';
 import { sourceOrigins } from './origins.ts';
 import { ServerError, type EgressLog, type Transport } from './transport.ts';
 
-export const COLLECTOR_VERSION = '0.1.0';
+export const COLLECTOR_VERSION = '0.2.0';
 
 /** Static credentials from the config, or the customer's OAuth app with tokens from the credential store. */
 function apiAuth(source: Extract<SourceConfig, { kind: 'api' }>, store: CredentialStore | undefined): Pick<ApiSourceConfig, 'auth' | 'oauth'> {

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-16)
 
 - Metric pipelines (`ctx.pipeline/1`): a declarative, signed JSON document that fetches from API connectors, Postgres and MongoDB, then normalises, filters, joins, aggregates, derives and reports, with guards against quiet row loss. Runs in a new package, `packages/pipeline`, on an in-memory DuckDB per run (`@duckdb/node-api` 2.0.1-r.1), locked before any data goes in: no files, network or extensions, configuration locked, UTC, a memory limit that fails the run instead of spilling unless `pipelines.spill` is on. See docs/pipelines.md.
 - Every step keeps a row ledger, `rows_in + added = rows_out + dropped`, measured by separate counting queries. Guards: completeness (no partial fetch), unique, types (failed casts counted), domain (unknown and unused values), explicit NULL decisions on filters and join keys, `not_in` over another step as an anti-join, matchRate, fanout and keyTypes (with `type_mismatch_suspected`), nullMeasures, singleCurrency with `minor_to_major`, totalsMatch, divByZero, schemaMatch, nonEmpty, expect, and half-open time windows recorded in the ledger. `NOT IN (SELECT …)` in raw SQL is refused.
