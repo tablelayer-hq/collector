@@ -13,7 +13,7 @@
     "@ctx/protocol": "workspace:*",
     "mongodb": "7.10.0",
     "mssql": "12.8.4",
-    "mysql2": "3.26.1",
+    "mysql2": "3.26.6",
     "pg": "8.23.1",
     "yaml": "2.9.1"
   },
